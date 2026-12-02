@@ -3,10 +3,25 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const t = localStorage.getItem("theme");
+      const m = document.querySelector('meta[name="color-scheme"]');
+      if (m) m.content = t ? (t.includes("dark") ? "dark" : "light") : "light dark";
+    } catch {}
+  </script>
   <title>簡易音樂播放器 SimpleAudioPlayer - Google Play 上架</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
   <style>
+    @media (prefers-reduced-motion: no-preference) {
+      @view-transition {
+        navigation: auto;
+      }
+    }
+
     :root {
+      color-scheme: light dark;
       --primary: #6C5CE7;
       --primary-hover: #5b4bc4;
       --secondary: #A29BFE;
@@ -15,6 +30,28 @@
       --play-green-hover: #016c4c;
       --text-main: #102a43;
       --text-sub: #2c3e50;
+
+      &:has(> head > meta[name="color-scheme"][content="dark"]) {
+        color-scheme: dark;
+      }
+      &:has(> head > meta[name="color-scheme"][content="light"]) {
+        color-scheme: light;
+      }
+    }
+
+    :where(a:any-link, button):focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    body.dark :where(a:any-link, button):focus-visible {
+      outline-color: #38bdf8;
+    }
+
+    @supports not selector(:popover-open) {
+      [popover]:not(.\:popover-open) {
+        display: none;
+      }
     }
     
     html {
@@ -79,24 +116,66 @@
     .theme-btn:hover, .select-button:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.12); }
     body.dark .theme-btn, body.dark .select-button { background: rgba(25, 35, 55, 0.85); border-color: rgba(100, 130, 180, 0.3); color: #c8d6e5; }
 
-    /* Language Dropdown Select */
+    /* Language Dropdown Select (Popover API + CSS Anchor Positioning) */
     .custom-select { position: relative; display: inline-block; }
-    .select-options { 
-      display: none; 
-      position: absolute; 
-      top: calc(100% + 6px); 
-      right: 0; 
+    .select-button .arrow { font-size: 0.7rem; transition: transform 0.2s ease; }
+    .custom-select:has(.select-options:popover-open) .select-button .arrow { transform: rotate(180deg); }
+    .select-options[popover] { 
+      padding: 0;
       min-width: 130px; 
       background: rgba(255, 255, 255, 0.9); 
       backdrop-filter: blur(12px); 
       border: 1px solid rgba(255, 255, 255, 0.6); 
       border-radius: 12px; 
       box-shadow: 0 8px 24px rgba(0,0,0,0.15); 
-      z-index: 100; 
-      overflow: hidden; 
+      overflow: hidden;
+      opacity: 0;
+      transition-property: opacity, transform, display, overlay;
+      transition-duration: 0.18s;
+      transition-timing-function: ease-out;
+      transition-behavior: allow-discrete;
     }
-    .custom-select.open .select-options { display: block; }
-    .option { padding: 10px 16px; cursor: pointer; font-size: 0.9rem; color: #102a43; font-weight: 500; transition: background 0.2s; }
+    @media (prefers-reduced-motion: no-preference) {
+      .select-options[popover] { transform: translateY(-6px); }
+    }
+    .select-options[popover]:is(:popover-open, .\:popover-open) {
+      opacity: 1;
+      @starting-style { opacity: 0; }
+      @media (prefers-reduced-motion: no-preference) {
+        transform: translateY(0);
+        @starting-style { transform: translateY(-6px); }
+      }
+    }
+    @supports (position-area: block-end) {
+      .select-options[popover] {
+        inset: auto;
+        margin: 6px 0 0;
+        position-area: block-end span-inline-start;
+        position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+      }
+    }
+    @supports not (position-area: block-end) {
+      .select-options[popover] {
+        position: fixed;
+        top: 68px;
+        right: 120px;
+        margin: 0;
+      }
+    }
+    .option { 
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      font-family: inherit;
+      padding: 10px 16px; 
+      cursor: pointer; 
+      font-size: 0.9rem; 
+      color: #102a43; 
+      font-weight: 500; 
+      transition: background 0.2s; 
+    }
     .option:hover, .option.selected { background: rgba(108, 92, 231, 0.15); font-weight: 700; }
     body.dark .select-options { background: rgba(25, 35, 55, 0.9); border-color: rgba(100, 130, 180, 0.3); }
     body.dark .option { color: #c8d6e5; }
@@ -174,6 +253,7 @@
       margin-bottom: 0.75rem;
       color: #102a43;
       letter-spacing: -0.5px;
+      text-wrap: balance;
     }
 
     .subtitle {
@@ -182,9 +262,11 @@
       font-weight: 500;
       max-width: 680px;
       margin: 0 auto;
+      text-wrap: pretty;
     }
 
     .glass-card {
+      --stagger-time: 0.15s;
       background: rgba(255, 255, 255, 0.72);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
@@ -197,9 +279,28 @@
       transition: border-color 0.3s ease, background 0.3s ease;
     }
 
-    .glass-card:nth-child(2) { animation-delay: 0.15s; }
-    .glass-card:nth-child(3) { animation-delay: 0.3s; }
-    .glass-card:nth-child(4) { animation-delay: 0.45s; }
+    @supports (animation-delay: calc(sibling-index() * 0.15s)) {
+      .container > .glass-card {
+        animation-delay: calc((sibling-index() - 1) * var(--stagger-time));
+      }
+    }
+
+    @supports not (animation-delay: calc(sibling-index() * 0.15s)) {
+      .glass-card:nth-child(2) { animation-delay: 0.15s; }
+      .glass-card:nth-child(3) { animation-delay: 0.3s; }
+      .glass-card:nth-child(4) { animation-delay: 0.45s; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      header,
+      .badge-status,
+      .glass-card {
+        animation: none;
+      }
+      .select-options[popover] {
+        transition-duration: 0.1s;
+      }
+    }
 
     h2 {
       font-size: 1.65rem;
@@ -449,30 +550,30 @@
 
   <!-- 返回首頁 -->
   <a href="../index.html" class="home-btn">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
     <span data-i18n="home">首頁</span>
   </a>
 
   <!-- 右上角工具列 (語系選擇 + 主題切換) -->
   <div class="top-bar">
     <div class="custom-select" id="langSelectWrapper">
-      <button class="select-button" id="langButton">
+      <button type="button" class="select-button" id="langButton" popovertarget="langOptions" aria-label="語言選擇">
         <span id="langText">中文</span>
-        <span class="arrow">&#9660;</span>
+        <span class="arrow" aria-hidden="true">&#9660;</span>
       </button>
-      <div class="select-options" id="langOptions">
-        <div class="option selected" data-value="zh-TW">繁體介面</div>
-        <div class="option" data-value="zh-CN">简体介面</div>
-        <div class="option" data-value="en">English UI</div>
+      <div class="select-options" id="langOptions" popover="auto">
+        <button type="button" class="option selected" data-value="zh-TW">繁體介面</button>
+        <button type="button" class="option" data-value="zh-CN">简体介面</button>
+        <button type="button" class="option" data-value="en">English UI</button>
       </div>
     </div>
-    <button id="themeToggle" class="theme-btn">☀️ 淺色</button>
+    <button type="button" id="themeToggle" class="theme-btn">☀️ 淺色</button>
   </div>
 
-  <div class="container">
+  <main class="container">
     <header>
       <div class="badge-status">
-        <span>🎉</span> <span data-i18n="badge-status">正式版上架 (Google Play)</span>
+        <span aria-hidden="true">🎉</span> <span data-i18n="badge-status">正式版上架 (Google Play)</span>
       </div>
       <h1 data-i18n="page-title">簡易音樂播放器</h1>
       <p class="subtitle" data-i18n="subtitle">Android 音訊播放器，極簡、穩定、支援睡眠定時與動態字幕！</p>
@@ -480,12 +581,12 @@
 
     <!-- 正式版下載區塊 -->
     <section class="glass-card">
-      <h2>🚀 <span data-i18n="open-beta-title">正式版上架</span></h2>
+      <h2><span aria-hidden="true">🚀</span> <span data-i18n="open-beta-title">正式版上架</span></h2>
       <p data-i18n="open-beta-desc">測試階段已結束，本應用程式正式在 <strong>Google Play 上架</strong>！任何使用者皆可直接前往 Play 商店下載安裝。</p>
       
       <div class="cta-group">
         <a id="playstore-link" href="https://play.google.com/store/apps/details?id=com.dy.simpleaudioplayer" target="_blank" rel="noopener" class="btn-playstore">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
             <path d="M3.609 1.814L13.792 12 3.61 22.186a2.372 2.372 0 0 1-.61-1.615V3.429c0-.624.225-1.19.609-1.615zM15.206 13.414l2.766 2.766-12.784 7.35 10.018-10.116zm0-2.828L5.188.47 17.972 7.82l-2.766 2.766zM19.386 9.234l2.428 1.4c.732.422.732 1.31 0 1.732l-2.428 1.4-2.122-2.122 2.122-2.11z"/>
           </svg>
           <span data-i18n="download-playstore">前往 Play 商店下載</span>
@@ -495,7 +596,7 @@
       <!-- 搜尋引導 Tip Box -->
       <div class="search-guide-box">
         <div class="search-guide-title">
-          <span>🔍</span> <span data-i18n="search-guide-title">如何在 Play 商店搜尋找到本軟體？</span>
+          <span aria-hidden="true">🔍</span> <span data-i18n="search-guide-title">如何在 Play 商店搜尋找到本軟體？</span>
         </div>
         <p style="margin-bottom: 0.5rem; font-size: 0.95rem;" data-i18n="search-guide-desc">
           若在搜尋結果中一時找不到，請直接在 Play 商店搜尋框輸入以下關鍵字：
@@ -503,11 +604,11 @@
         <div class="keyword-list">
           <div class="keyword-tag">
             簡易音樂播放器
-            <button class="copy-btn" onclick="copyText('簡易音樂播放器')" data-i18n="copy-btn">複製</button>
+            <button type="button" class="copy-btn" onclick="copyText('簡易音樂播放器')" data-i18n="copy-btn" aria-label="複製 簡易音樂播放器">複製</button>
           </div>
           <div class="keyword-tag">
             簡易音樂播放器 dy
-            <button class="copy-btn" onclick="copyText('簡易音樂播放器 dy')" data-i18n="copy-btn">複製</button>
+            <button type="button" class="copy-btn" onclick="copyText('簡易音樂播放器 dy')" data-i18n="copy-btn" aria-label="複製 簡易音樂播放器 dy">複製</button>
           </div>
         </div>
         <p style="margin-bottom: 0; font-size: 0.88rem; color: #64748b;">
@@ -604,10 +705,16 @@
       <p>聯絡信箱：<a href="mailto:altus.dy@gmail.com" style="color: inherit;">altus.dy@gmail.com</a></p>
       <p><a href="./google_developer_policy.htm" style="color: inherit;">隱私權政策 (Privacy Policy)</a></p>
     </footer>
-  </div>
+  </main>
 
   <!-- Toast Notification -->
-  <div id="toast" class="toast">已複製關鍵字！</div>
+  <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module">
+    if (!Object.hasOwn(HTMLElement.prototype, "popover")) {
+      import("https://unpkg.com/@oddbird/popover-polyfill@latest/dist/popover.min.js");
+    }
+  </script>
 
   <script>
     (function(){
@@ -737,22 +844,41 @@
         }
       };
 
-      let curLang = localStorage.getItem("lang") || "zh-TW";
+      function safeGet(key) {
+        try { return localStorage.getItem(key); } catch { return null; }
+      }
+      function safeSet(key, val) {
+        try { localStorage.setItem(key, val); } catch {}
+      }
+
+      let curLang = safeGet("lang") || "zh-TW";
       if (!i18n[curLang]) curLang = "zh-TW";
 
       const themeBtn = document.getElementById("themeToggle");
-      const langSelectWrapper = document.getElementById("langSelectWrapper");
-      const langButton = document.getElementById("langButton");
       const langText = document.getElementById("langText");
       const langOptions = document.getElementById("langOptions");
+      const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
+      const osDarkQuery = window.matchMedia("(prefers-color-scheme: dark)");
 
-      function setTheme(mode){
+      function getEffectiveTheme() {
+        const stored = safeGet("theme");
+        if (stored) return stored;
+        return osDarkQuery.matches ? "dark" : "light";
+      }
+
+      function setTheme(mode, persist = true) {
         if (!i18n[curLang]) curLang = "zh-TW";
         document.body.classList.remove("dark", "transparent");
-        if(mode==="light-transparent"){ document.body.classList.add("transparent"); }
-        else if(mode==="dark"){ document.body.classList.add("dark"); }
-        else if(mode==="dark-transparent"){ document.body.classList.add("dark", "transparent"); }
-        localStorage.setItem("theme", mode);
+        if (mode === "light-transparent") { document.body.classList.add("transparent"); }
+        else if (mode === "dark") { document.body.classList.add("dark"); }
+        else if (mode === "dark-transparent") { document.body.classList.add("dark", "transparent"); }
+        if (persist) {
+          safeSet("theme", mode);
+          if (colorSchemeMeta) colorSchemeMeta.content = mode.includes("dark") ? "dark" : "light";
+        } else if (colorSchemeMeta) {
+          const stored = safeGet("theme");
+          colorSchemeMeta.content = stored ? (stored.includes("dark") ? "dark" : "light") : "light dark";
+        }
         const labels = {
           "light": i18n[curLang]["t-light"],
           "light-transparent": i18n[curLang]["t-trans"],
@@ -762,46 +888,49 @@
         themeBtn.textContent = labels[mode] || i18n[curLang]["t-light"];
       }
 
-      function applyLang(lang){
+      function applyLang(lang, persist = true) {
+        if (!i18n[lang]) lang = "zh-TW";
         curLang = lang;
-        localStorage.setItem("lang", lang);
-        Array.from(document.querySelectorAll("[data-i18n]")).forEach(function(el){
+        document.documentElement.lang = lang;
+        if (persist) safeSet("lang", lang);
+        Array.from(document.querySelectorAll("[data-i18n]")).forEach(function(el) {
           const key = el.dataset.i18n;
-          if(i18n[lang] && i18n[lang][key]) el.textContent = i18n[lang][key];
+          if (i18n[lang] && i18n[lang][key]) el.textContent = i18n[lang][key];
         });
         if (i18n[lang]) langText.textContent = i18n[lang]["lang"];
-        Array.from(langOptions.querySelectorAll(".option")).forEach(function(o){
-          o.classList.toggle("selected", o.dataset.value === lang);
+        Array.from(langOptions.querySelectorAll(".option")).forEach(function(o) {
+          const isSelected = o.dataset.value === lang;
+          o.classList.toggle("selected", isSelected);
+          o.setAttribute("aria-pressed", String(isSelected));
         });
-        setTheme(localStorage.getItem("theme") || "light");
+        setTheme(getEffectiveTheme(), false);
       }
 
-      setTheme(localStorage.getItem("theme") || "light");
-      applyLang(curLang);
+      applyLang(curLang, false);
 
-      themeBtn.addEventListener("click", function(){
+      themeBtn.addEventListener("click", function() {
         const isDark = document.body.classList.contains("dark");
         const isTransparent = document.body.classList.contains("transparent");
-        if(!isDark && !isTransparent) setTheme("light-transparent");
-        else if(!isDark && isTransparent) setTheme("dark");
-        else if(isDark && !isTransparent) setTheme("dark-transparent");
+        if (!isDark && !isTransparent) setTheme("light-transparent");
+        else if (!isDark && isTransparent) setTheme("dark");
+        else if (isDark && !isTransparent) setTheme("dark-transparent");
         else setTheme("light");
       });
 
-      langButton.addEventListener("click", function(e){
-        e.stopPropagation();
-        langSelectWrapper.classList.toggle("open");
+      osDarkQuery.addEventListener("change", function() {
+        if (!safeGet("theme")) setTheme(getEffectiveTheme(), false);
       });
 
-      Array.from(langOptions.querySelectorAll(".option")).forEach(function(opt){
-        opt.addEventListener("click", function(){
-          langSelectWrapper.classList.remove("open");
+      window.addEventListener("storage", function(e) {
+        if (e.key === "theme") setTheme(getEffectiveTheme(), false);
+        else if (e.key === "lang" && e.newValue) applyLang(e.newValue, false);
+      });
+
+      Array.from(langOptions.querySelectorAll(".option")).forEach(function(opt) {
+        opt.addEventListener("click", function() {
           applyLang(this.dataset.value);
+          if (typeof langOptions.hidePopover === "function") langOptions.hidePopover();
         });
-      });
-
-      document.addEventListener("click", function(){
-        langSelectWrapper.classList.remove("open");
       });
     })();
 
@@ -818,18 +947,15 @@
     })();
 
     // Copy Text Toast
-    function copyText(text) {
-      navigator.clipboard.writeText(text).then(function() {
-        showToast('已複製關鍵字：' + text);
-      }).catch(function() {
-        const textarea = document.createElement('textarea');
-        textarea.value = text;
-        document.body.appendChild(textarea);
-        textarea.select();
-        document.execCommand('copy');
-        document.body.removeChild(textarea);
-        showToast('已複製關鍵字：' + text);
-      });
+    async function copyText(text) {
+      if (navigator.clipboard?.writeText) {
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast('已複製關鍵字：' + text);
+          return;
+        } catch {}
+      }
+      showToast('請手動複製：' + text);
     }
 
     function showToast(msg) {

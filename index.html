@@ -1,234 +1,347 @@
- <!DOCTYPE html>
- <html lang="zh-TW">
- <head>
-   <meta charset="UTF-8">
-   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-   <title>Artting 的小工具站</title>
-   <link rel="stylesheet" href="./style.css">
- </head>
- <body>
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const t = localStorage.getItem("theme");
+      const m = document.querySelector('meta[name="color-scheme"]');
+      if (m) m.content = t ? (t.includes("dark") ? "dark" : "light") : "light dark";
+    } catch {}
+  </script>
+  <title>Artting 的小工具站</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
   <!-- Signboard -->
-  <div class="signboard" id="signboardWrapper">
-    <div class="signboard-body" id="signboardBtn" style="cursor: pointer;">
-      <h1 style="display: flex; align-items: center; gap: 6px;">
-        Artting 小工具站 <span style="font-size: 0.7em;">&#9660;</span>
-      </h1>
-    </div>
-    <div class="signboard-menu" id="signboardOptions">
-      <div class="signboard-menu-item" id="folderBtn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <header class="signboard" id="signboardWrapper">
+    <h1 class="signboard-heading">
+      <button type="button" class="signboard-body" id="signboardBtn" popovertarget="signboardOptions">
+        Artting 小工具站 <span class="signboard-arrow" aria-hidden="true">&#9660;</span>
+      </button>
+    </h1>
+    <div class="signboard-menu" id="signboardOptions" popover="auto">
+      <button type="button" class="signboard-menu-item" id="folderBtn">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
         </svg>
         <span data-i18n="other-files">其它檔案</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- File Panel -->
+  <dialog class="file-panel" id="filePanel" closedby="any" aria-labelledby="filePanelTitle">
+    <div class="file-panel-header">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+      </svg>
+      <h2 id="filePanelTitle" data-i18n="other-files">其它檔案</h2>
+      <button type="button" class="file-panel-close" id="filePanelClose" aria-label="關閉">&times;</button>
+    </div>
+    <div class="file-panel-body">
+      <div class="file-list" id="fileList"></div>
+      <div class="file-desc-area" id="fileDescArea">
+        <div class="file-desc-placeholder" data-i18n="select-file">請點選檔案查看說明</div>
+        <div class="file-desc-content" id="fileDescContent"></div>
       </div>
     </div>
-   </div>
- 
-   <!-- File Panel -->
-   <div class="file-panel" id="filePanel">
-     <div class="file-panel-header">
-       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-         <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
-       </svg>
-       <span data-i18n="other-files">其它檔案</span>
-       <button class="file-panel-close" id="filePanelClose">&times;</button>
-     </div>
-     <div class="file-panel-body">
-       <div class="file-list" id="fileList"></div>
-       <div class="file-desc-area" id="fileDescArea">
-         <div class="file-desc-placeholder" data-i18n="select-file">請點選檔案查看說明</div>
-         <div class="file-desc-content" id="fileDescContent"></div>
-       </div>
-     </div>
-   </div>
-   <div class="top-bar">
-     <div class="custom-select" id="langSelectWrapper">
-       <button class="select-button" id="langButton">
-         <span id="langText">中文</span>
-         <span class="arrow">&#9660;</span>
-       </button>
-       <div class="select-options" id="langOptions">
-         <div class="option selected" data-value="zh-TW">繁體介面</div>
-         <div class="option" data-value="zh-CN">简体介面</div>
-         <div class="option" data-value="en">English UI</div>
-       </div>
-     </div>
-    <button id="themeToggle" class="theme-btn">☀️ 淺色</button>
-   </div>
- 
+  </dialog>
 
- 
+  <div class="top-bar">
+    <div class="custom-select" id="langSelectWrapper">
+      <button type="button" class="select-button" id="langButton" popovertarget="langOptions" aria-label="語言選擇">
+        <span id="langText">中文</span>
+        <span class="arrow" aria-hidden="true">&#9660;</span>
+      </button>
+      <div class="select-options" id="langOptions" popover="auto">
+        <button type="button" class="option selected" data-value="zh-TW">繁體介面</button>
+        <button type="button" class="option" data-value="zh-CN">简体介面</button>
+        <button type="button" class="option" data-value="en">English UI</button>
+      </div>
+    </div>
+    <button type="button" id="themeToggle" class="theme-btn">☀️ 淺色</button>
+  </div>
+
   <!-- Center action buttons -->
-  <div class="btn-group">
-
+  <main>
+    <nav class="btn-group" aria-label="主要工具">
       <a class="tool-btn tool-accent" href="./tools/GBK_BIG5_UI.html">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
         </svg>
         <span class="btn-label" data-i18n="converter">繁簡轉換器</span>
       </a>
 
       <a class="tool-btn forum-accent" href="./MessageBoard/index.html">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
         </svg>
         <span class="btn-label" data-i18n="board">留言板</span>
-     </a>
+      </a>
 
       <a class="tool-btn test-accent" href="./SimpleAudioPlayer/SimpleAudioPlayer.html">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="10"/>
           <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
           <line x1="12" y1="17" x2="12.01" y2="17"/>
         </svg>
         <span class="btn-label" data-i18n="test-area">測試區</span>
-     </a>
-  </div>
- <script>
-   (function(){
-     const i18n={
-       "zh-TW":{
-         "converter":"繁簡轉換器",
-        "board":"留言板",
-        "test-area":"測試區",
-        "t-light":"☀️ 淺色",
-         "t-trans":"☀️ 透明",
-         "t-dark":"🌙 深色",
-         "t-dark-trans":"🌙 透明",
-         "lang":"中文"
-       },
-       "zh-CN":{
-         "converter":"繁简转换器",
-        "board":"留言板",
-        "test-area":"测试区",
-        "t-light":"☀️ 浅色",
-         "t-trans":"☀️ 透明",
-         "t-dark":"🌙 深色",
-         "t-dark-trans":"🌙 透明",
-         "lang":"简体中文"
-       },
-       "en":{
-         "converter":"Converter",
-        "board":"Message Board",
-        "test-area":"Test Area",
-        "t-light":"☀️ Light",
-         "t-trans":"☀️ Transparent",
-         "t-dark":"🌙 Dark",
-         "t-dark-trans":"🌙 Transparent",
-         "lang":"English"
-       }
-     };
-     let curLang=localStorage.getItem("lang")||"zh-TW";
-     if(!i18n[curLang])curLang="zh-TW";
-     const themeBtn=document.getElementById("themeToggle");
-     const langSelectWrapper=document.getElementById("langSelectWrapper");
-     const langButton=document.getElementById("langButton");
-     const langText=document.getElementById("langText");
-     const langOptions=document.getElementById("langOptions");
-     function setTheme(mode){
-       if(!i18n[curLang])curLang="zh-TW";
-       document.body.classList.remove("dark","transparent");
-       if(mode==="light-transparent"){document.body.classList.add("transparent")}
-       else if(mode==="dark"){document.body.classList.add("dark")}
-       else if(mode==="dark-transparent"){document.body.classList.add("dark","transparent")}
-       localStorage.setItem("theme",mode);
-       const labels={"light":i18n[curLang]["t-light"],"light-transparent":i18n[curLang]["t-trans"],"dark":i18n[curLang]["t-dark"],"dark-transparent":i18n[curLang]["t-dark-trans"]};
-       themeBtn.textContent=labels[mode]||i18n[curLang]["t-light"];
-     }
-     function applyLang(lang){
-       curLang=lang;
-       localStorage.setItem("lang",lang);
-       Array.from(document.querySelectorAll("[data-i18n]")).forEach(function(el){
-         const key=el.dataset.i18n;
-         if(i18n[lang][key])el.textContent=i18n[lang][key];
-       });
-       langText.textContent=i18n[lang]["lang"];
-       Array.from(langOptions.querySelectorAll(".option")).forEach(function(o){
-         o.classList.toggle("selected",o.dataset.value===lang);
-       });
-       setTheme(localStorage.getItem("theme")||"light");
-     }
-     setTheme(localStorage.getItem("theme")||"light");
-     applyLang(curLang);
-     themeBtn.addEventListener("click",function(){
-       const isDark=document.body.classList.contains("dark");
-       const isTransparent=document.body.classList.contains("transparent");
-       if(!isDark&&!isTransparent)setTheme("light-transparent");
-       else if(!isDark&&isTransparent)setTheme("dark");
-       else if(isDark&&!isTransparent)setTheme("dark-transparent");
-       else setTheme("light");
-     });
-     langButton.addEventListener("click",function(e){
-       e.stopPropagation();
-       langSelectWrapper.classList.toggle("open");
-     });
-     Array.from(langOptions.querySelectorAll(".option")).forEach(function(opt){
-       opt.addEventListener("click",function(){
-         langSelectWrapper.classList.remove("open");
-         applyLang(this.dataset.value);
-       });
-     });
-      const signboardBtn = document.getElementById("signboardBtn");
-      const signboardWrapper = document.getElementById("signboardWrapper");
-      if(signboardBtn) {
-        signboardBtn.addEventListener("click", function(e){
-          e.stopPropagation();
-          signboardWrapper.classList.toggle("open");
-        });
-      }
-      document.addEventListener("click",function(){
-        langSelectWrapper.classList.remove("open");
-        if(signboardWrapper) signboardWrapper.classList.remove("open");
-       });
-     // ===== 依網域決定是否隱藏留言板按鈕 (例如在 neocities 隱藏) =====
-     if (window.location.hostname.includes('neocities.org')) {
-       const boardBtn = document.querySelector('.forum-accent');
-       if (boardBtn) boardBtn.style.display = 'none';
-     }
+      </a>
+    </nav>
+  </main>
 
-     // ===== File Explorer =====
-    const filesData = [
-      { name: "autollama.bat", desc: "llama.cpp 啟動器腳本，支援多模型選擇、API 金鑰配置與 Jinja 模板，可一鍵啟動 LLM 推論伺服器。", path: "./files/autollama.bat" },
-      { name: "git-menu.zip", desc: "Git 常用指令的選單式啟動器，附中文說明頁。解壓後把三個檔案放進你的專案資料夾，雙擊 git-menu.bat 即可用選單完成查看狀態、提交、推送、還原等日常操作，不用背指令。捨棄修改這類危險操作需打字確認。內含 git-cheatsheet.html 可離線查閱常用指令與 Windows 換行警告的解法。", path: "./files/git-menu.zip" },
-      { name: "start-chrome-debug-9222.bat", desc: "以遠端除錯模式啟動 Chrome 瀏覽器，連接埠 9222，供自動化工具或爬蟲程式連接操控。", path: "./files/start-chrome-debug-9222.bat" },
-      { name: "Start-SillyTavern.bat", desc: "SillyTavern 酒館的前端啟動腳本，在酒館安裝目錄下執行。簡易防呆，不更新版本，有缺node_modules目錄才用最精簡的參數安裝依賴，接著以正式產品模式執行（效能最佳化）。", path: "./files/Start-SillyTavern.bat" },
-      { name: "UpdateComfyUI.bat", desc: "ComfyUI 一鍵更新工具，自動拉取最新版本並更新依賴套件，保持繪圖工作流程順暢。", path: "./files/UpdateComfyUI.bat" }
-    ];
-    i18n["zh-TW"]["other-files"]="其它檔案";i18n["zh-TW"]["select-file"]="請點選檔案查看說明";
-    i18n["zh-CN"]["other-files"]="其它文件";i18n["zh-CN"]["select-file"]="请点击文件查看说明";
-    i18n["en"]["other-files"]="Other Files";i18n["en"]["select-file"]="Click a file to see description";
-    Array.from(document.querySelectorAll("[data-i18n]")).forEach(function(el){
-      const key=el.dataset.i18n;
-      if(i18n[curLang][key])el.textContent=i18n[curLang][key];
-    });
+  <script type="module">
+    if (!Object.hasOwn(HTMLElement.prototype, "popover")) {
+      import("https://unpkg.com/@oddbird/popover-polyfill@latest/dist/popover.min.js");
+    }
+  </script>
+
+  <script>
     (function(){
-      const folderBtn=document.getElementById("folderBtn");
-      const filePanel=document.getElementById("filePanel");
-      const closeBtn=document.getElementById("filePanelClose");
-      const fileListEl=document.getElementById("fileList");
-      const descContent=document.getElementById("fileDescContent");
-      const descArea=document.getElementById("fileDescArea");
-       folderBtn.addEventListener("click",function(e){e.stopPropagation();filePanel.classList.toggle("open");if(signboardWrapper)signboardWrapper.classList.remove("open");});
-      closeBtn.addEventListener("click",function(){filePanel.classList.remove("open");});
-      filesData.forEach(function(file){
-        const item=document.createElement("div");item.className="file-item";
-        const nameSpan=document.createElement("span");nameSpan.className="file-name";
-        nameSpan.textContent=file.name;
-        nameSpan.addEventListener("click",function(){
-          descContent.textContent=file.desc;descArea.classList.add("has-content");
-          document.querySelectorAll(".file-item").forEach(function(el){el.classList.remove("selected");});
-          item.classList.add("selected");
+      const i18n = {
+        "zh-TW": {
+          "converter": "繁簡轉換器",
+          "board": "留言板",
+          "test-area": "測試區",
+          "other-files": "其它檔案",
+          "select-file": "請點選檔案查看說明",
+          "t-light": "☀️ 淺色",
+          "t-trans": "☀️ 透明",
+          "t-dark": "🌙 深色",
+          "t-dark-trans": "🌙 透明",
+          "lang": "中文"
+        },
+        "zh-CN": {
+          "converter": "繁简转换器",
+          "board": "留言板",
+          "test-area": "测试区",
+          "other-files": "其它文件",
+          "select-file": "请点击文件查看说明",
+          "t-light": "☀️ 浅色",
+          "t-trans": "☀️ 透明",
+          "t-dark": "🌙 深色",
+          "t-dark-trans": "🌙 透明",
+          "lang": "简体中文"
+        },
+        "en": {
+          "converter": "Converter",
+          "board": "Message Board",
+          "test-area": "Test Area",
+          "other-files": "Other Files",
+          "select-file": "Click a file to see description",
+          "t-light": "☀️ Light",
+          "t-trans": "☀️ Transparent",
+          "t-dark": "🌙 Dark",
+          "t-dark-trans": "🌙 Transparent",
+          "lang": "English"
+        }
+      };
+
+      function safeGet(key) {
+        try { return localStorage.getItem(key); } catch { return null; }
+      }
+      function safeSet(key, val) {
+        try { localStorage.setItem(key, val); } catch {}
+      }
+
+      let curLang = safeGet("lang") || "zh-TW";
+      if (!i18n[curLang]) curLang = "zh-TW";
+
+      const themeBtn = document.getElementById("themeToggle");
+      const langText = document.getElementById("langText");
+      const langOptions = document.getElementById("langOptions");
+      const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
+      const osDarkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+
+      function getEffectiveTheme() {
+        const stored = safeGet("theme");
+        if (stored) return stored;
+        return osDarkQuery.matches ? "dark" : "light";
+      }
+
+      function setTheme(mode, persist = true) {
+        if (!i18n[curLang]) curLang = "zh-TW";
+        document.body.classList.remove("dark", "transparent");
+        if (mode === "light-transparent") { document.body.classList.add("transparent"); }
+        else if (mode === "dark") { document.body.classList.add("dark"); }
+        else if (mode === "dark-transparent") { document.body.classList.add("dark", "transparent"); }
+        if (persist) {
+          safeSet("theme", mode);
+          if (colorSchemeMeta) colorSchemeMeta.content = mode.includes("dark") ? "dark" : "light";
+        } else if (colorSchemeMeta) {
+          const stored = safeGet("theme");
+          colorSchemeMeta.content = stored ? (stored.includes("dark") ? "dark" : "light") : "light dark";
+        }
+        const labels = {
+          "light": i18n[curLang]["t-light"],
+          "light-transparent": i18n[curLang]["t-trans"],
+          "dark": i18n[curLang]["t-dark"],
+          "dark-transparent": i18n[curLang]["t-dark-trans"]
+        };
+        themeBtn.textContent = labels[mode] || i18n[curLang]["t-light"];
+      }
+
+      function applyLang(lang, persist = true) {
+        if (!i18n[lang]) lang = "zh-TW";
+        curLang = lang;
+        document.documentElement.lang = lang;
+        if (persist) safeSet("lang", lang);
+        Array.from(document.querySelectorAll("[data-i18n]")).forEach(function(el) {
+          const key = el.dataset.i18n;
+          if (i18n[lang][key]) el.textContent = i18n[lang][key];
         });
-        const dlBtn=document.createElement("a");dlBtn.className="file-download";
-        dlBtn.href=file.path;dlBtn.download=file.name;
-        dlBtn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
-        item.appendChild(nameSpan);item.appendChild(dlBtn);fileListEl.appendChild(item);
+        langText.textContent = i18n[lang]["lang"];
+        Array.from(langOptions.querySelectorAll(".option")).forEach(function(o) {
+          const isSelected = o.dataset.value === lang;
+          o.classList.toggle("selected", isSelected);
+          o.setAttribute("aria-pressed", String(isSelected));
+        });
+        setTheme(getEffectiveTheme(), false);
+      }
+
+      applyLang(curLang, false);
+
+      themeBtn.addEventListener("click", function() {
+        const isDark = document.body.classList.contains("dark");
+        const isTransparent = document.body.classList.contains("transparent");
+        if (!isDark && !isTransparent) setTheme("light-transparent");
+        else if (!isDark && isTransparent) setTheme("dark");
+        else if (isDark && !isTransparent) setTheme("dark-transparent");
+        else setTheme("light");
       });
-      document.addEventListener("click",function(e){
-        if(filePanel.classList.contains("open")&&!filePanel.contains(e.target)&&!folderBtn.contains(e.target))filePanel.classList.remove("open");
+
+      osDarkQuery.addEventListener("change", function() {
+        if (!safeGet("theme")) setTheme(getEffectiveTheme(), false);
       });
+
+      window.addEventListener("storage", function(e) {
+        if (e.key === "theme") setTheme(getEffectiveTheme(), false);
+        else if (e.key === "lang" && e.newValue) applyLang(e.newValue, false);
+      });
+
+      Array.from(langOptions.querySelectorAll(".option")).forEach(function(opt) {
+        opt.addEventListener("click", function() {
+          applyLang(this.dataset.value);
+          if (typeof langOptions.hidePopover === "function") langOptions.hidePopover();
+        });
+      });
+
+      // ===== 依網域決定是否隱藏留言板按鈕 (例如在 neocities 隱藏) =====
+      if (window.location.hostname.includes("neocities.org")) {
+        const boardBtn = document.querySelector(".forum-accent");
+        if (boardBtn) boardBtn.style.display = "none";
+      }
+
+      // ===== File Explorer (Native <dialog> + Top-Layer Exit Fallback) =====
+      const filesData = [
+        { name: "autollama.bat", desc: "llama.cpp 啟動器腳本，支援多模型選擇、API 金鑰配置與 Jinja 模板，可一鍵啟動 LLM 推論伺服器。", path: "./files/autollama.bat" },
+        { name: "git-menu.zip", desc: "Git 常用指令的選單式啟動器，附中文說明頁。解壓後把三個檔案放進你的專案資料夾，雙擊 git-menu.bat 即可用選單完成查看狀態、提交、推送、還原等日常操作，不用背指令。捨棄修改這類危險操作需打字確認。內含 git-cheatsheet.html 可離線查閱常用指令與 Windows 換行警告的解法。", path: "./files/git-menu.zip" },
+        { name: "start-chrome-debug-9222.bat", desc: "以遠端除錯模式啟動 Chrome 瀏覽器，連接埠 9222，供自動化工具或爬蟲程式連接操控。", path: "./files/start-chrome-debug-9222.bat" },
+        { name: "Start-SillyTavern.bat", desc: "SillyTavern 酒館的前端啟動腳本，在酒館安裝目錄下執行。簡易防呆，不更新版本，有缺node_modules目錄才用最精簡的參數安裝依賴，接著以正式產品模式執行（效能最佳化）。", path: "./files/Start-SillyTavern.bat" },
+        { name: "UpdateComfyUI.bat", desc: "ComfyUI 一鍵更新工具，自動拉取最新版本並更新依賴套件，保持繪圖工作流程順暢。", path: "./files/UpdateComfyUI.bat" }
+      ];
+
+      (function() {
+        const folderBtn = document.getElementById("folderBtn");
+        const signboardOptions = document.getElementById("signboardOptions");
+        const filePanel = document.getElementById("filePanel");
+        const closeBtn = document.getElementById("filePanelClose");
+        const fileListEl = document.getElementById("fileList");
+        const descContent = document.getElementById("fileDescContent");
+        const descArea = document.getElementById("fileDescArea");
+
+        let supportsDisplayTransition;
+        function canTransitionDisplay() {
+          if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+          if (!window.CSS?.supports?.("transition-behavior", "allow-discrete") || !document.body) return false;
+          const probe = document.createElement("div");
+          probe.style.cssText = "transition: display 1s allow-discrete !important; display: block;";
+          document.body.appendChild(probe);
+          getComputedStyle(probe).display;
+          probe.style.display = "none";
+          supportsDisplayTransition = getComputedStyle(probe).display === "block";
+          probe.remove();
+          return supportsDisplayTransition;
+        }
+
+        function supportsTopLayerExit() {
+          return window.CSS?.supports?.("overlay", "auto") && canTransitionDisplay();
+        }
+
+        async function closeFilePanel() {
+          if (!filePanel.open) return;
+          if (!supportsTopLayerExit()) {
+            filePanel.setAttribute("data-closing", "");
+            const animations = filePanel.getAnimations({ subtree: true });
+            if (animations.length > 0) {
+              await Promise.race([
+                Promise.allSettled(animations.map(function(a) { return a.finished; })),
+                new Promise(function(r) { setTimeout(r, 400); })
+              ]);
+            }
+            if (!filePanel.hasAttribute("data-closing")) return;
+            filePanel.removeAttribute("data-closing");
+          }
+          filePanel.close();
+        }
+
+        folderBtn.addEventListener("click", function() {
+          if (typeof signboardOptions.hidePopover === "function") signboardOptions.hidePopover();
+          if (!filePanel.open) filePanel.showModal();
+        });
+
+        closeBtn.addEventListener("click", closeFilePanel);
+
+        filePanel.addEventListener("cancel", function(event) {
+          if (!supportsTopLayerExit()) {
+            event.preventDefault();
+            closeFilePanel();
+          }
+        });
+
+        // Fallback for browsers without native closedby="any" support (e.g. Safari)
+        if (!("closedBy" in HTMLDialogElement.prototype)) {
+          filePanel.addEventListener("click", function(event) {
+            if (event.target !== filePanel) return;
+            const rect = filePanel.getBoundingClientRect();
+            const isDialogContent = (
+              rect.top <= event.clientY &&
+              event.clientY <= rect.top + rect.height &&
+              rect.left <= event.clientX &&
+              event.clientX <= rect.left + rect.width
+            );
+            if (!isDialogContent) closeFilePanel();
+          });
+        }
+
+        filesData.forEach(function(file) {
+          const item = document.createElement("div");
+          item.className = "file-item";
+          const nameBtn = document.createElement("button");
+          nameBtn.type = "button";
+          nameBtn.className = "file-name";
+          nameBtn.textContent = file.name;
+          nameBtn.addEventListener("click", function() {
+            descContent.textContent = file.desc;
+            descArea.classList.add("has-content");
+            document.querySelectorAll(".file-item").forEach(function(el) { el.classList.remove("selected"); });
+            item.classList.add("selected");
+          });
+          const dlBtn = document.createElement("a");
+          dlBtn.className = "file-download";
+          dlBtn.href = file.path;
+          dlBtn.download = file.name;
+          dlBtn.setAttribute("aria-label", "下載 " + file.name);
+          dlBtn.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
+          item.appendChild(nameBtn);
+          item.appendChild(dlBtn);
+          fileListEl.appendChild(item);
+        });
+      })();
     })();
-   })();
- </script>
-  </body>
- </html>
+  </script>
+</body>
+</html>
