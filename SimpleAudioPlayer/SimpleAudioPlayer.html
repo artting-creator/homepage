@@ -353,6 +353,27 @@
       background: linear-gradient(135deg, #01996c, #017a52);
     }
 
+    .btn-windows {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0.9rem 1.8rem;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 1.05rem;
+      transition: all 0.25s ease;
+      box-shadow: 0 6px 20px rgba(2, 132, 199, 0.35);
+    }
+
+    .btn-windows:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 25px rgba(2, 132, 199, 0.5);
+      background: linear-gradient(135deg, #0ea5e9, #0284c7);
+    }
+
     /* Keyword Search Tip Box */
     .search-guide-box {
       background: rgba(240, 249, 255, 0.75);
@@ -593,6 +614,12 @@
           </svg>
           <span data-i18n="download-playstore">前往 Play 商店下載</span>
         </a>
+        <a href="../files/SimpleAudioPlayer-v3.0.2-Windows-Portable.zip" download="SimpleAudioPlayer-v3.0.2-Windows-Portable.zip" class="btn-windows">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M3 5.45L10.94 4.35V11.4H3V5.45ZM11.96 4.2L21 2.95V11.4H11.96V4.2ZM3 12.4H10.94V19.45L3 18.35V12.4ZM11.96 12.4H21V20.85L11.96 19.6V12.4Z"/>
+          </svg>
+          <span data-i18n="download-windows">Windows 免安裝版</span>
+        </a>
       </div>
 
       <!-- 搜尋引導 Tip Box -->
@@ -605,16 +632,16 @@
         </p>
         <div class="keyword-list">
           <div class="keyword-tag">
-            簡易音樂播放器
-            <button type="button" class="copy-btn" onclick="copyText('簡易音樂播放器')" data-i18n="copy-btn" aria-label="複製 簡易音樂播放器">複製</button>
-          </div>
-          <div class="keyword-tag">
             簡易音樂播放器 dy
             <button type="button" class="copy-btn" onclick="copyText('簡易音樂播放器 dy')" data-i18n="copy-btn" aria-label="複製 簡易音樂播放器 dy">複製</button>
           </div>
+          <div class="keyword-tag">
+            簡易音樂播放器 dy altus
+            <button type="button" class="copy-btn" onclick="copyText('簡易音樂播放器 dy altus')" data-i18n="copy-btn" aria-label="複製 簡易音樂播放器 dy altus">複製</button>
+          </div>
         </div>
         <p style="margin-bottom: 0; font-size: 0.88rem; color: #64748b;">
-          💡 <span data-i18n="search-tip">提示：通常輸入「簡易音樂播放器」就能找到；若沒出現，請加上作者代號 <code>dy</code>。</span>
+          💡 <span data-i18n="search-tip">提示：只輸入「簡易音樂播放器」排不進搜尋結果裡，得加上作者代號才找得到。</span>
         </p>
       </div>
 
@@ -729,10 +756,11 @@
           "open-beta-title": "正式版上架",
           "open-beta-desc": "測試階段已結束，本應用程式正式在 Google Play 上架！任何使用者皆可直接前往 Play 商店下載安裝。",
           "download-playstore": "前往 Play 商店下載",
+          "download-windows": "Windows 免安裝版",
           "search-guide-title": "如何在 Play 商店搜尋找到本軟體？",
           "search-guide-desc": "若在搜尋結果中一時找不到，請直接在 Play 商店搜尋框輸入以下關鍵字：",
           "copy-btn": "複製",
-          "search-tip": "提示：通常輸入「簡易音樂播放器」就能找到；若沒出現，請改用完整名稱或加上作者代號 dy。",
+          "search-tip": "提示：只輸入「簡易音樂播放器」排不進搜尋結果裡，得加上作者代號才找得到。",
           "feedback-title": "💬 問題與需求回報：",
           "feedback-desc": "感謝每一位參與測試與使用的朋友！如果您在使用過程中有任何建議、需求或問題反饋，歡迎發送電子郵件至：",
           "orig-beta-group": "原封測群組：",
@@ -770,10 +798,11 @@
           "open-beta-title": "正式版上架",
           "open-beta-desc": "测试阶段已结束，本应用程序正式在 Google Play 上架！任何使用者皆可直接前往 Play 商店下载安装。",
           "download-playstore": "前往 Play 商店下载",
+          "download-windows": "Windows 免安装版",
           "search-guide-title": "如何在 Play 商店搜索找到本软件？",
           "search-guide-desc": "若在搜索结果中一时找不到，请直接在 Play 商店搜索框输入以下关键字：",
           "copy-btn": "复制",
-          "search-tip": "提示：通常输入「简易音乐播放器」就能找到；若没出现，请改用完整名称或加上作者代号 dy。",
+          "search-tip": "提示：只输入「简易音乐播放器」排不进搜索结果里，得加上作者代号才找得到。",
           "feedback-title": "💬 问题与需求反馈：",
           "feedback-desc": "感谢每一位参与测试与使用的朋友！如果您在使用过程中有任何建议、需求或问题反馈，欢迎发送电子邮件至：",
           "orig-beta-group": "原封测群组：",
@@ -811,10 +840,11 @@
           "open-beta-title": "Now on Google Play",
           "open-beta-desc": "Testing has ended and the app is now officially available on Google Play! Anyone can download and install it directly from the Play Store.",
           "download-playstore": "Download on Google Play",
+          "download-windows": "Windows Portable",
           "search-guide-title": "How to find this app on Play Store?",
           "search-guide-desc": "If you can't spot it in the search results, type one of these keywords into the Play Store search box:",
           "copy-btn": "Copy",
-          "search-tip": "Tip: Searching the app name alone usually works; if it doesn't show up, use the full name or add the author code 'dy'.",
+          "search-tip": "Tip: Searching the app name alone won't rank in the search results; please add the author code to find it.",
           "feedback-title": "💬 Feedback & Support:",
           "feedback-desc": "Thank you to everyone testing and using the app! If you have any suggestions or feedback, feel free to email:",
           "orig-beta-group": "Original Beta Group:",
