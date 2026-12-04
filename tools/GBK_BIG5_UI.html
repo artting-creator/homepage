@@ -12,6 +12,23 @@ try {
 } catch {}
 </script>
 <title>繁簡轉換工具</title>
+<script type="speculationrules">
+{
+  "prerender": [
+    {
+      "where": {
+        "and": [
+          { "href_matches": "/*" },
+          { "not": { "href_matches": "/files/*" } },
+          { "not": { "selector_matches": "[download]" } },
+          { "not": { "selector_matches": "[target=_blank]" } }
+        ]
+      },
+      "eagerness": "moderate"
+    }
+  ]
+}
+</script>
 
 <script src="full.js"></script>
 <!--

@@ -13,6 +13,23 @@
   </script>
   <title>Artting 的小工具站</title>
   <link rel="stylesheet" href="./style.css">
+  <script type="speculationrules">
+    {
+      "prerender": [
+        {
+          "where": {
+            "and": [
+              { "href_matches": "/*" },
+              { "not": { "href_matches": "/files/*" } },
+              { "not": { "selector_matches": "[download]" } },
+              { "not": { "selector_matches": "[target=_blank]" } }
+            ]
+          },
+          "eagerness": "moderate"
+        }
+      ]
+    }
+  </script>
 </head>
 <body>
   <!-- Signboard -->
