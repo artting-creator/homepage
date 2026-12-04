@@ -229,8 +229,9 @@
         });
       });
 
-      // ===== 依網域決定是否隱藏留言板按鈕 (例如在 neocities 隱藏) =====
-      if (window.location.hostname.includes("neocities.org")) {
+      // ===== 依網域判斷是否為 Neocities（隱藏留言板按鈕與 .zip 檔案） =====
+      const isNeocities = window.location.hostname.includes("neocities.org");
+      if (isNeocities) {
         const boardBtn = document.querySelector(".forum-accent");
         if (boardBtn) boardBtn.style.display = "none";
       }
@@ -248,8 +249,11 @@
         const fileListEl = document.getElementById("fileList");
         const descContent = document.getElementById("fileDescContent");
         const descArea = document.getElementById("fileDescArea");
+        const visibleFiles = isNeocities
+          ? filesData.filter(function(file) { return !/\.zip$/i.test(file.name); })
+          : filesData;
 
-        filesData.forEach(function(file) {
+        visibleFiles.forEach(function(file) {
           const item = document.createElement("div");
           item.className = "file-item";
           const nameBtn = document.createElement("button");

@@ -1,0 +1,5 @@
+.git
+.gitattributes
+.assetsignore
+wrangler.jsonc
+server.bat
