@@ -23,7 +23,7 @@
       </button>
     </h1>
     <div class="signboard-menu" id="signboardOptions" popover="auto">
-      <button type="button" class="signboard-menu-item" id="folderBtn">
+      <button type="button" class="signboard-menu-item" id="folderBtn" popovertarget="filePanel">
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
         </svg>
@@ -32,14 +32,14 @@
     </div>
   </header>
 
-  <!-- File Panel -->
-  <dialog class="file-panel" id="filePanel" closedby="any" aria-labelledby="filePanelTitle">
+  <!-- File Panel (Non-modal <dialog popover="auto"> per Modern Web Guidance Rule 2) -->
+  <dialog class="file-panel" id="filePanel" popover="auto" aria-labelledby="filePanelTitle">
     <div class="file-panel-header">
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
       </svg>
       <h2 id="filePanelTitle" data-i18n="other-files">其它檔案</h2>
-      <button type="button" class="file-panel-close" id="filePanelClose" aria-label="關閉">&times;</button>
+      <button type="button" class="file-panel-close" id="filePanelClose" popovertarget="filePanel" popovertargetaction="hide" aria-label="關閉">&times;</button>
     </div>
     <div class="file-panel-body">
       <div class="file-list" id="fileList"></div>
@@ -235,7 +235,7 @@
         if (boardBtn) boardBtn.style.display = "none";
       }
 
-      // ===== File Explorer (Native <dialog> + Top-Layer Exit Fallback) =====
+      // ===== File Explorer (Non-modal <dialog popover="auto">) =====
       const filesData = [
         { name: "autollama.bat", desc: "llama.cpp 啟動器腳本，支援多模型選擇、API 金鑰配置與 Jinja 模板，可一鍵啟動 LLM 推論伺服器。", path: "./files/autollama.bat" },
         { name: "git-menu.zip", desc: "Git 常用指令的選單式啟動器，附中文說明頁。解壓後把三個檔案放進你的專案資料夾，雙擊 git-menu.bat 即可用選單完成查看狀態、提交、推送、還原等日常操作，不用背指令。捨棄修改這類危險操作需打字確認。內含 git-cheatsheet.html 可離線查閱常用指令與 Windows 換行警告的解法。", path: "./files/git-menu.zip" },
@@ -245,77 +245,9 @@
       ];
 
       (function() {
-        const folderBtn = document.getElementById("folderBtn");
-        const signboardOptions = document.getElementById("signboardOptions");
-        const filePanel = document.getElementById("filePanel");
-        const closeBtn = document.getElementById("filePanelClose");
         const fileListEl = document.getElementById("fileList");
         const descContent = document.getElementById("fileDescContent");
         const descArea = document.getElementById("fileDescArea");
-
-        let supportsDisplayTransition;
-        function canTransitionDisplay() {
-          if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
-          if (!window.CSS?.supports?.("transition-behavior", "allow-discrete") || !document.body) return false;
-          const probe = document.createElement("div");
-          probe.style.cssText = "transition: display 1s allow-discrete !important; display: block;";
-          document.body.appendChild(probe);
-          getComputedStyle(probe).display;
-          probe.style.display = "none";
-          supportsDisplayTransition = getComputedStyle(probe).display === "block";
-          probe.remove();
-          return supportsDisplayTransition;
-        }
-
-        function supportsTopLayerExit() {
-          return window.CSS?.supports?.("overlay", "auto") && canTransitionDisplay();
-        }
-
-        async function closeFilePanel() {
-          if (!filePanel.open) return;
-          if (!supportsTopLayerExit()) {
-            filePanel.setAttribute("data-closing", "");
-            const animations = filePanel.getAnimations({ subtree: true });
-            if (animations.length > 0) {
-              await Promise.race([
-                Promise.allSettled(animations.map(function(a) { return a.finished; })),
-                new Promise(function(r) { setTimeout(r, 400); })
-              ]);
-            }
-            if (!filePanel.hasAttribute("data-closing")) return;
-            filePanel.removeAttribute("data-closing");
-          }
-          filePanel.close();
-        }
-
-        folderBtn.addEventListener("click", function() {
-          if (typeof signboardOptions.hidePopover === "function") signboardOptions.hidePopover();
-          if (!filePanel.open) filePanel.showModal();
-        });
-
-        closeBtn.addEventListener("click", closeFilePanel);
-
-        filePanel.addEventListener("cancel", function(event) {
-          if (!supportsTopLayerExit()) {
-            event.preventDefault();
-            closeFilePanel();
-          }
-        });
-
-        // Fallback for browsers without native closedby="any" support (e.g. Safari)
-        if (!("closedBy" in HTMLDialogElement.prototype)) {
-          filePanel.addEventListener("click", function(event) {
-            if (event.target !== filePanel) return;
-            const rect = filePanel.getBoundingClientRect();
-            const isDialogContent = (
-              rect.top <= event.clientY &&
-              event.clientY <= rect.top + rect.height &&
-              rect.left <= event.clientX &&
-              event.clientX <= rect.left + rect.width
-            );
-            if (!isDialogContent) closeFilePanel();
-          });
-        }
 
         filesData.forEach(function(file) {
           const item = document.createElement("div");

@@ -859,11 +859,11 @@ body.dark .checkbox-item {
     padding: 4px;
     min-width: 150px;
     max-width: calc(100vw - 24px);
-    background: rgba(255, 255, 255, 0.92);
-    border: 1px solid rgba(208, 215, 226, 0.85);
+    background: rgba(255, 255, 255, 0.80);
+    border: 1px solid rgba(208, 215, 226, 0.8);
     border-radius: 12px;
     box-shadow: 0 10px 32px rgba(0,0,0,0.16);
-    backdrop-filter: blur(8px);
+    backdrop-filter: blur(4px);
     opacity: 0;
     transition-property: opacity, transform, display, overlay;
     transition-duration: 0.18s;
@@ -961,8 +961,20 @@ body.dark .select-button {
 
 body.dark .select-options,
 body.dark #customizePanel {
-    background: rgba(35, 39, 47, 0.92);
+    background: rgba(35, 39, 47, 0.80);
     border-color: rgba(85, 85, 85, 0.75);
+}
+
+body.transparent .select-options[popover],
+body.transparent #customizePanel[popover] {
+    background: rgba(255, 255, 255, 0.18);
+    border-color: rgba(255, 255, 255, 0.25);
+}
+
+body.dark.transparent .select-options[popover],
+body.dark.transparent #customizePanel[popover] {
+    background: rgba(35, 39, 47, 0.18);
+    border-color: rgba(100, 130, 180, 0.2);
 }
 
 body.dark .select-options .option {
