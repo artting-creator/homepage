@@ -7,5 +7,5 @@ echo Local http Serve (Official)
 echo.
 echo ======================
 echo.
-npx serve@latest -l 8080 --no-clipboard
+npx serve -l tcp://127.0.0.1:8080 --no-clipboard
 pause

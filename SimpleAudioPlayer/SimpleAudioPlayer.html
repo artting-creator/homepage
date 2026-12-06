@@ -512,7 +512,7 @@
           </svg>
           <span data-i18n="download-playstore">前往 Play 商店下載</span>
         </a>
-        <a href="https://github.com/artting-creator/homepage/releases/download/v3.0.2/SimpleAudioPlayer-v3.0.2-Windows-Portable.zip" rel="noopener" class="btn-windows">
+        <a id="windows-download-link" href="https://github.com/artting-creator/homepage/releases/latest" target="_blank" rel="noopener" class="btn-windows">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
             <path d="M3 5.45L10.94 4.35V11.4H3V5.45ZM11.96 4.2L21 2.95V11.4H11.96V4.2ZM3 12.4H10.94V19.45L3 18.35V12.4ZM11.96 12.4H21V20.85L11.96 19.6V12.4Z"/>
           </svg>
@@ -846,6 +846,34 @@
         "#Intent;scheme=market;package=com.android.vending;" +
         "S.browser_fallback_url=" + encodeURIComponent(web) + ";end";
       link.removeAttribute("target");
+    })();
+
+    // 自動取得最新版本的 Windows 免安裝版下載連結（不寫死版號；API 失敗時自動退回 releases/latest）
+    (function(){
+      const winLink = document.getElementById("windows-download-link");
+      if (!winLink) return;
+      fetch("https://api.github.com/repos/artting-creator/homepage/releases?per_page=20", {
+        headers: { "Accept": "application/vnd.github+json" }
+      })
+        .then(function(res){ return res.ok ? res.json() : null; })
+        .then(function(releases){
+          if (!Array.isArray(releases)) return;
+          for (let i = 0; i < releases.length; i++) {
+            const rel = releases[i];
+            if (!rel || rel.draft || !Array.isArray(rel.assets)) continue;
+            const asset = rel.assets.find(function(a){
+              return a && typeof a.name === "string" && /SimpleAudioPlayer.*Windows.*Portable.*\.zip$/i.test(a.name);
+            }) || rel.assets.find(function(a){
+              return a && typeof a.name === "string" && /SimpleAudioPlayer.*\.zip$/i.test(a.name);
+            });
+            if (asset && asset.browser_download_url) {
+              winLink.href = asset.browser_download_url;
+              winLink.removeAttribute("target");
+              return;
+            }
+          }
+        })
+        .catch(function(){});
     })();
 
     // Copy Text Toast
