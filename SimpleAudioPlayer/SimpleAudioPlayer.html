@@ -201,6 +201,7 @@
     .glass-card:nth-child(2) { animation-delay: 0.15s; }
     .glass-card:nth-child(3) { animation-delay: 0.3s; }
     .glass-card:nth-child(4) { animation-delay: 0.45s; }
+    .glass-card:nth-child(5) { animation-delay: 0.6s; }
 
     h2 {
       font-size: 1.65rem;
@@ -503,7 +504,7 @@
     <!-- 正式版下載區塊 -->
     <section class="glass-card">
       <h2>🚀 <span data-i18n="open-beta-title">正式版上架</span></h2>
-      <p data-i18n="open-beta-desc">測試階段已結束，本應用程式正式在 <strong>Google Play 上架</strong>！任何使用者皆可直接前往 Play 商店下載安裝。</p>
+      <p data-i18n="open-beta-desc">本應用程式正式在 <strong>Google Play 上架</strong>！任何使用者皆可直接前往 Play 商店下載安裝。</p>
       
       <div class="cta-group">
         <a id="playstore-link" href="https://play.google.com/store/apps/details?id=com.dy.simpleaudioplayer" target="_blank" rel="noopener" class="btn-playstore">
@@ -511,12 +512,6 @@
             <path d="M3.609 1.814L13.792 12 3.61 22.186a2.372 2.372 0 0 1-.61-1.615V3.429c0-.624.225-1.19.609-1.615zM15.206 13.414l2.766 2.766-12.784 7.35 10.018-10.116zm0-2.828L5.188.47 17.972 7.82l-2.766 2.766zM19.386 9.234l2.428 1.4c.732.422.732 1.31 0 1.732l-2.428 1.4-2.122-2.122 2.122-2.11z"/>
           </svg>
           <span data-i18n="download-playstore">前往 Play 商店下載</span>
-        </a>
-        <a id="windows-download-link" href="https://github.com/artting-creator/homepage/releases/latest" target="_blank" rel="noopener" class="btn-windows">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M3 5.45L10.94 4.35V11.4H3V5.45ZM11.96 4.2L21 2.95V11.4H11.96V4.2ZM3 12.4H10.94V19.45L3 18.35V12.4ZM11.96 12.4H21V20.85L11.96 19.6V12.4Z"/>
-          </svg>
-          <span data-i18n="download-windows">Windows 免安裝版</span>
         </a>
       </div>
 
@@ -526,7 +521,7 @@
           <span>🔍</span> <span data-i18n="search-guide-title">如何在 Play 商店搜尋找到本軟體？</span>
         </div>
         <p style="margin-bottom: 0.5rem; font-size: 0.95rem;" data-i18n="search-guide-desc">
-          若在搜尋結果中一時找不到，請直接在 Play 商店搜尋框輸入以下關鍵字：
+          請直接在 Play 商店搜尋：
         </p>
         <div class="keyword-list">
           <div class="keyword-tag">
@@ -547,6 +542,21 @@
         <strong><span data-i18n="feedback-title">💬 問題與需求回報：</span></strong><br>
         <span data-i18n="feedback-desc">感謝每一位參與測試與使用的朋友！如果您在使用過程中有任何建議、需求或問題反饋，歡迎發送電子郵件至：</span>
         <a href="mailto:altus.dy@gmail.com" style="color: inherit; font-weight: 700;">altus.dy@gmail.com</a><br>
+      </div>
+    </section>
+
+    <!-- Windows 免安裝版下載區塊 -->
+    <section class="glass-card">
+      <h2>💻 <span data-i18n="windows-title">Windows 免安裝版</span></h2>
+      <p data-i18n="windows-desc">功能與 Android 版大致相同，但與 Google 無關，目前可免費使用。</p>
+
+      <div class="cta-group" style="margin-bottom: 0;">
+        <a id="windows-download-link" href="https://github.com/artting-creator/homepage/releases/latest" target="_blank" rel="noopener" class="btn-windows">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M3 5.45L10.94 4.35V11.4H3V5.45ZM11.96 4.2L21 2.95V11.4H11.96V4.2ZM3 12.4H10.94V19.45L3 18.35V12.4ZM11.96 12.4H21V20.85L11.96 19.6V12.4Z"/>
+          </svg>
+          <span data-i18n="download-windows">下載 Windows 免安裝版</span>
+        </a>
       </div>
     </section>
 
@@ -646,11 +656,13 @@
           "page-title": "簡易音樂播放器",
           "subtitle": "Android 音訊播放器，極簡、穩定、支援睡眠定時與動態字幕！",
           "open-beta-title": "正式版上架",
-          "open-beta-desc": "測試階段已結束，本應用程式正式在 Google Play 上架！任何使用者皆可直接前往 Play 商店下載安裝。",
+          "open-beta-desc": "本應用程式正式在 Google Play 上架！任何使用者皆可直接前往 Play 商店下載安裝。",
           "download-playstore": "前往 Play 商店下載",
-          "download-windows": "Windows 免安裝版",
+          "windows-title": "Windows 免安裝版",
+          "windows-desc": "功能與 Android 版大致相同，但與 Google 無關，目前可免費使用。",
+          "download-windows": "下載 Windows 免安裝版",
           "search-guide-title": "如何在 Play 商店搜尋找到本軟體？",
-          "search-guide-desc": "若在搜尋結果中一時找不到，請直接在 Play 商店搜尋框輸入以下關鍵字：",
+          "search-guide-desc": "請直接在 Play 商店搜尋：",
           "copy-btn": "複製",
           "search-tip": "提示：只輸入「簡易音樂播放器」排不進搜尋結果裡，得加上作者代號才找得到。",
           "feedback-title": "💬 問題與需求回報：",
@@ -688,11 +700,13 @@
           "page-title": "简易音乐播放器",
           "subtitle": "Android 音频播放器，极简、稳定、支持睡眠定时与动态字幕！",
           "open-beta-title": "正式版上架",
-          "open-beta-desc": "测试阶段已结束，本应用程序正式在 Google Play 上架！任何使用者皆可直接前往 Play 商店下载安装。",
+          "open-beta-desc": "本应用程序正式在 Google Play 上架！任何使用者皆可直接前往 Play 商店下载安装。",
           "download-playstore": "前往 Play 商店下载",
-          "download-windows": "Windows 免安装版",
+          "windows-title": "Windows 免安装版",
+          "windows-desc": "功能与 Android 版大致相同，但与 Google 无关，目前可免费使用。",
+          "download-windows": "下载 Windows 免安装版",
           "search-guide-title": "如何在 Play 商店搜索找到本软件？",
-          "search-guide-desc": "若在搜索结果中一时找不到，请直接在 Play 商店搜索框输入以下关键字：",
+          "search-guide-desc": "请直接在 Play 商店搜索：",
           "copy-btn": "复制",
           "search-tip": "提示：只输入「简易音乐播放器」排不进搜索结果里，得加上作者代号才找得到。",
           "feedback-title": "💬 问题与需求反馈：",
@@ -730,13 +744,15 @@
           "page-title": "Simple Audio Player",
           "subtitle": "A minimal, stable Android audio player, featuring sleep timers & dynamic lyrics!",
           "open-beta-title": "Now on Google Play",
-          "open-beta-desc": "Testing has ended and the app is now officially available on Google Play! Anyone can download and install it directly from the Play Store.",
+          "open-beta-desc": "The app is now officially available on Google Play! Anyone can download and install it directly from the Play Store.",
           "download-playstore": "Download on Google Play",
-          "download-windows": "Windows Portable",
+          "windows-title": "Windows Portable",
+          "windows-desc": "Most of the features are the same as the Android version, but it is not affiliated with Google and is currently free to use.",
+          "download-windows": "Download Windows Portable",
           "search-guide-title": "How to find this app on Play Store?",
-          "search-guide-desc": "If you can't spot it in the search results, type one of these keywords into the Play Store search box:",
+          "search-guide-desc": "Copy and paste these keywords into the Play Store search box:",
           "copy-btn": "Copy",
-          "search-tip": "Tip: Searching the app name alone won't rank in the search results; please add the author code to find it.",
+          "search-tip": "Tip: Searching the app name alone won't rank in the search results; please add the author name to find it.",
           "feedback-title": "💬 Feedback & Support:",
           "feedback-desc": "Thank you to everyone testing and using the app! If you have any suggestions or feedback, feel free to email:",
           "orig-beta-group": "Original Beta Group:",
