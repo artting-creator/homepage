@@ -1,236 +1,136 @@
- <!DOCTYPE html>
- <html lang="zh-TW">
- <head>
-   <meta charset="UTF-8">
-   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-   <title>Artting 的小工具站</title>
-   <link rel="stylesheet" href="./style.css">
- </head>
- <body>
-  <!-- Signboard -->
-  <div class="signboard" id="signboardWrapper">
-    <div class="signboard-body" id="signboardBtn" style="cursor: pointer;">
-      <h1 style="display: flex; align-items: center; gap: 6px;">
-        Artting 小工具站 <span style="font-size: 0.7em;">&#9660;</span>
-      </h1>
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-cn="Artting 小工具站" data-en="Artting Tools">Artting 小工具站</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./site.js" defer></script>
+  <script src="./index.js" defer></script>
+</head>
+<body class="home">
+  <header class="site-bar">
+    <div class="brand">
+      <svg viewBox="0 0 40 40" aria-hidden="true">
+        <rect width="40" height="40" rx="12" fill="#215bea"/>
+        <path d="M6 31 17 9q3-5 6 0l11 22h-7l-7-15-7 15Z" fill="white"/>
+        <path d="m17 31 5-10 5 10Z" fill="#74efeb"/>
+      </svg>
+      <span data-cn="Artting 小工具站" data-en="Artting Tools">Artting 小工具站</span>
     </div>
-    <div class="signboard-menu" id="signboardOptions">
-      <div class="signboard-menu-item" id="folderBtn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+    <div class="preferences">
+      <label class="control">
+        <span class="sr-only" data-cn="语言" data-en="Language">語言</span>
+        <svg class="icon globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
+        <select id="language">
+          <option value="zh-TW" lang="zh-TW">繁體中文</option>
+          <option value="zh-CN" lang="zh-CN">简体中文</option>
+          <option value="en" lang="en">English</option>
+        </select><svg class="icon down" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </label>
+      <label class="control">
+        <span class="sr-only" data-cn="主题" data-en="Theme">主題</span>
+        <svg class="icon sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+        <svg class="icon moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg>
+        <select id="theme">
+          <option value="light" data-cn="浅色" data-en="Light">淺色</option>
+          <option value="light-transparent" data-cn="浅色透明" data-en="Light glass">淺色透明</option>
+          <option value="dark" data-cn="深色" data-en="Dark">深色</option>
+          <option value="dark-transparent" data-cn="深色透明" data-en="Dark glass">深色透明</option>
+        </select><svg class="icon down" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </label>
+    </div>
+  </header>
+  <main>
+    <h1 data-cn="选择你想使用的工具" data-en="Choose a tool">選擇你想使用的工具</h1>
+    <div class="tools">
+      <a class="tool glass converter" href="./tools/GBK_BIG5_UI.html">
+        <svg class="illustration" viewBox="0 0 64 64" aria-hidden="true">
+          <rect x="24" y="23" width="36" height="35" rx="9" fill="var(--tint)"/>
+          <rect x="4" y="5" width="36" height="35" rx="9" fill="currentColor"/>
+          <path d="M22 12v4m-10 0h20m-16 0q3 11 15 15m-4-15q-3 11-15 15" stroke="white"/>
+          <path d="m36 50 7-16 7 16m-11-5h8" stroke="currentColor"/>
         </svg>
-        <span data-i18n="other-files">其它檔案</span>
+        <strong data-cn="繁简转换器" data-en="Text converter">繁簡轉換器</strong>
+        <span data-cn="繁体与简体中文互转" data-en="Traditional ⇄ Simplified Chinese">繁體與簡體中文互轉</span>
+        <svg class="icon arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
+      </a>
+      <a class="tool glass music" href="./SimpleAudioPlayer/SimpleAudioPlayer.html">
+        <svg class="illustration" viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M8 37v-6a24 24 0 0 1 48 0v6" stroke="currentColor" stroke-width="6"/>
+          <rect x="3" y="29" width="15" height="25" rx="7" fill="currentColor"/>
+          <rect x="46" y="29" width="15" height="25" rx="7" fill="currentColor"/>
+          <path d="M25 35v9m7-17v25m7-21v15" stroke="var(--shine)" stroke-width="4"/>
+        </svg>
+        <strong data-cn="简易音乐播放器" data-en="Simple Audio Player">簡易音樂播放器</strong>
+        <span data-cn="Android 与 Windows 下载" data-en="Android & Windows downloads">Android 與 Windows 下載</span>
+        <svg class="icon arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
+      </a>
+      <a class="tool glass board" href="./MessageBoard/index.html">
+        <svg class="illustration" viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M20 28q0-10 10-10h20q11 0 11 11v11q0 10-10 10v9l-12-9h-9q-10 0-10-10Z" fill="var(--tint)"/>
+          <path d="M3 17Q3 6 14 6h22q12 0 12 12v10q0 12-12 12H24L12 50V40Q3 39 3 29Z" fill="currentColor"/>
+          <path d="M15 23h.1m10 0h.1m10 0h.1" stroke="white" stroke-width="5"/>
+        </svg>
+        <strong data-cn="留言板" data-en="Message board">留言板</strong>
+        <span data-cn="分享想法与使用建议" data-en="Share ideas and feedback">分享想法與使用建議</span>
+        <svg class="icon arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
+      </a>
+      <button class="tool glass files" aria-haspopup="dialog" aria-controls="file-panel">
+        <svg class="illustration" viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M4 16q0-7 7-7h13l7 7h21q7 0 7 7v22q0 8-8 8H12q-8 0-8-8Z" fill="currentColor"/>
+          <rect x="11" y="21" width="41" height="22" rx="4" fill="white"/>
+          <path d="M3 32q-1-6 6-6h46q7 0 6 6l-3 17q-1 6-8 6H14q-7 0-8-6Z" fill="var(--shine)"/>
+          <path d="M32 33v14m-6-6 6 6 6-6" stroke="white"/>
+        </svg>
+        <strong data-cn="其它文件" data-en="Other files">其它檔案</strong>
+        <span data-cn="下载实用工具与脚本" data-en="Download utilities and scripts">下載實用工具與腳本</span>
+        <svg class="icon arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
+      </button>
+    </div>
+  </main>
+  <dialog id="file-panel" aria-labelledby="files-title">
+    <div class="dialog-bar">
+      <h2 id="files-title" data-cn="其它文件" data-en="Other files">其它檔案</h2>
+      <button class="close-button"><svg class="icon close" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg><span class="sr-only" data-cn="关闭" data-en="Close">關閉</span></button>
+    </div>
+    <div class="file-list">
+      <div class="file">
+        <details>
+          <summary><svg class="icon down" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>autollama.bat</summary>
+          <p data-cn="启动 llama.cpp，支持多模型选择、API 密钥配置与 Jinja 模板。" data-en="Launch a llama.cpp inference server with model selection, API keys and Jinja templates.">llama.cpp 啟動器腳本，支援多模型選擇、API 金鑰配置與 Jinja 模板，可一鍵啟動 LLM 推論伺服器。</p>
+        </details>
+        <a download href="./files/autollama.bat"><svg class="icon download" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span class="sr-only" data-cn="下载 autollama.bat" data-en="Download autollama.bat">下載 autollama.bat</span></a>
+      </div>
+      <div class="file">
+        <details>
+          <summary><svg class="icon down" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>git-menu.zip</summary>
+          <p data-cn="解压后将三个文件放入项目目录，双击 git-menu.bat 使用 Git 菜单。包含中文速查表，危险操作需要输入文字确认。" data-en="Extract all three files into your project and run git-menu.bat for common Git operations. Includes a Chinese reference guide and typed confirmation for destructive actions.">Git 常用指令的選單式啟動器，附中文說明頁。解壓後把三個檔案放進你的專案資料夾，雙擊 git-menu.bat 即可用選單完成查看狀態、提交、推送、還原等日常操作，不用背指令。捨棄修改這類危險操作需打字確認。內含 git-cheatsheet.html 可離線查閱常用指令與 Windows 換行警告的解法。</p>
+        </details>
+        <a download href="./files/git-menu.zip"><svg class="icon download" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span class="sr-only" data-cn="下载 git-menu.zip" data-en="Download git-menu.zip">下載 git-menu.zip</span></a>
+      </div>
+      <div class="file">
+        <details>
+          <summary><svg class="icon down" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>start-chrome-debug-9222.bat</summary>
+          <p data-cn="启动 Chrome 并开启远程调试端口 9222，供自动化工具连接。" data-en="Start Chrome with remote debugging on port 9222 for automation tools.">以遠端除錯模式啟動 Chrome 瀏覽器，連接埠 9222，供自動化工具或爬蟲程式連接操控。</p>
+        </details>
+        <a download href="./files/start-chrome-debug-9222.bat"><svg class="icon download" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span class="sr-only" data-cn="下载 start-chrome-debug-9222.bat" data-en="Download start-chrome-debug-9222.bat">下載 start-chrome-debug-9222.bat</span></a>
+      </div>
+      <div class="file">
+        <details>
+          <summary><svg class="icon down" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>Start-SillyTavern.bat</summary>
+          <p data-cn="启动 SillyTavern 并检查依赖，无需更新主程序。" data-en="Start SillyTavern, installing dependencies if missing and skipping application updates.">SillyTavern 酒館的前端啟動腳本，在酒館安裝目錄下執行。簡易防呆，不更新版本，有缺node_modules目錄才用最精簡的參數安裝依賴，接著以正式產品模式執行（效能最佳化）。</p>
+        </details>
+        <a download href="./files/Start-SillyTavern.bat"><svg class="icon download" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span class="sr-only" data-cn="下载 Start-SillyTavern.bat" data-en="Download Start-SillyTavern.bat">下載 Start-SillyTavern.bat</span></a>
+      </div>
+      <div class="file">
+        <details>
+          <summary><svg class="icon down" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>UpdateComfyUI.bat</summary>
+          <p data-cn="一键更新 ComfyUI 主程序及依赖。" data-en="Update ComfyUI and its dependencies.">ComfyUI 一鍵更新工具，自動拉取最新版本並更新依賴套件，保持繪圖工作流程順暢。</p>
+        </details>
+        <a download href="./files/UpdateComfyUI.bat"><svg class="icon download" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span class="sr-only" data-cn="下载 UpdateComfyUI.bat" data-en="Download UpdateComfyUI.bat">下載 UpdateComfyUI.bat</span></a>
       </div>
     </div>
-   </div>
- 
-   <!-- File Panel -->
-   <div class="file-panel" id="filePanel">
-     <div class="file-panel-header">
-       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-         <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
-       </svg>
-       <span data-i18n="other-files">其它檔案</span>
-       <button class="file-panel-close" id="filePanelClose">&times;</button>
-     </div>
-     <div class="file-panel-body">
-       <div class="file-list" id="fileList"></div>
-       <div class="file-desc-area" id="fileDescArea">
-         <div class="file-desc-placeholder" data-i18n="select-file">請點選檔案查看說明</div>
-         <div class="file-desc-content" id="fileDescContent"></div>
-       </div>
-     </div>
-   </div>
-   <div class="top-bar">
-     <div class="custom-select" id="langSelectWrapper">
-       <button class="select-button" id="langButton">
-         <span id="langText">中文</span>
-         <span class="arrow">&#9660;</span>
-       </button>
-       <div class="select-options" id="langOptions">
-         <div class="option selected" data-value="zh-TW">繁體介面</div>
-         <div class="option" data-value="zh-CN">简体介面</div>
-         <div class="option" data-value="en">English UI</div>
-       </div>
-     </div>
-    <button id="themeToggle" class="theme-btn">☀️ 淺色</button>
-   </div>
- 
-
- 
-  <!-- Center action buttons -->
-  <div class="btn-group">
-
-      <a class="tool-btn tool-accent" href="./tools/GBK_BIG5_UI.html">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
-        </svg>
-        <span class="btn-label" data-i18n="converter">繁簡轉換器</span>
-      </a>
-
-      <a class="tool-btn forum-accent" href="./MessageBoard/index.html">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-        </svg>
-        <span class="btn-label" data-i18n="board">留言板</span>
-     </a>
-
-      <a class="tool-btn test-accent" href="./SimpleAudioPlayer/SimpleAudioPlayer.html">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="10"/>
-          <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
-          <line x1="12" y1="17" x2="12.01" y2="17"/>
-        </svg>
-        <span class="btn-label" data-i18n="test-area">測試區</span>
-     </a>
-  </div>
- <script>
-   (function(){
-     const i18n={
-       "zh-TW":{
-         "converter":"繁簡轉換器",
-        "board":"留言板",
-        "test-area":"測試區",
-        "t-light":"☀️ 淺色",
-         "t-trans":"☀️ 透明",
-         "t-dark":"🌙 深色",
-         "t-dark-trans":"🌙 透明",
-         "lang":"中文"
-       },
-       "zh-CN":{
-         "converter":"繁简转换器",
-        "board":"留言板",
-        "test-area":"测试区",
-        "t-light":"☀️ 浅色",
-         "t-trans":"☀️ 透明",
-         "t-dark":"🌙 深色",
-         "t-dark-trans":"🌙 透明",
-         "lang":"简体中文"
-       },
-       "en":{
-         "converter":"Converter",
-        "board":"Message Board",
-        "test-area":"Test Area",
-        "t-light":"☀️ Light",
-         "t-trans":"☀️ Transparent",
-         "t-dark":"🌙 Dark",
-         "t-dark-trans":"🌙 Transparent",
-         "lang":"English"
-       }
-     };
-     let curLang=localStorage.getItem("lang")||"zh-TW";
-     if(!i18n[curLang])curLang="zh-TW";
-     const themeBtn=document.getElementById("themeToggle");
-     const langSelectWrapper=document.getElementById("langSelectWrapper");
-     const langButton=document.getElementById("langButton");
-     const langText=document.getElementById("langText");
-     const langOptions=document.getElementById("langOptions");
-     function setTheme(mode){
-       if(!i18n[curLang])curLang="zh-TW";
-       document.body.classList.remove("dark","transparent");
-       if(mode==="light-transparent"){document.body.classList.add("transparent")}
-       else if(mode==="dark"){document.body.classList.add("dark")}
-       else if(mode==="dark-transparent"){document.body.classList.add("dark","transparent")}
-       localStorage.setItem("theme",mode);
-       const labels={"light":i18n[curLang]["t-light"],"light-transparent":i18n[curLang]["t-trans"],"dark":i18n[curLang]["t-dark"],"dark-transparent":i18n[curLang]["t-dark-trans"]};
-       themeBtn.textContent=labels[mode]||i18n[curLang]["t-light"];
-     }
-     function applyLang(lang){
-       curLang=lang;
-       localStorage.setItem("lang",lang);
-       Array.from(document.querySelectorAll("[data-i18n]")).forEach(function(el){
-         const key=el.dataset.i18n;
-         if(i18n[lang][key])el.textContent=i18n[lang][key];
-       });
-       langText.textContent=i18n[lang]["lang"];
-       Array.from(langOptions.querySelectorAll(".option")).forEach(function(o){
-         o.classList.toggle("selected",o.dataset.value===lang);
-       });
-       setTheme(localStorage.getItem("theme")||"light");
-     }
-     setTheme(localStorage.getItem("theme")||"light");
-     applyLang(curLang);
-     themeBtn.addEventListener("click",function(){
-       const isDark=document.body.classList.contains("dark");
-       const isTransparent=document.body.classList.contains("transparent");
-       if(!isDark&&!isTransparent)setTheme("light-transparent");
-       else if(!isDark&&isTransparent)setTheme("dark");
-       else if(isDark&&!isTransparent)setTheme("dark-transparent");
-       else setTheme("light");
-     });
-     langButton.addEventListener("click",function(e){
-       e.stopPropagation();
-       langSelectWrapper.classList.toggle("open");
-     });
-     Array.from(langOptions.querySelectorAll(".option")).forEach(function(opt){
-       opt.addEventListener("click",function(){
-         langSelectWrapper.classList.remove("open");
-         applyLang(this.dataset.value);
-       });
-     });
-      const signboardBtn = document.getElementById("signboardBtn");
-      const signboardWrapper = document.getElementById("signboardWrapper");
-      if(signboardBtn) {
-        signboardBtn.addEventListener("click", function(e){
-          e.stopPropagation();
-          signboardWrapper.classList.toggle("open");
-        });
-      }
-      document.addEventListener("click",function(){
-        langSelectWrapper.classList.remove("open");
-        if(signboardWrapper) signboardWrapper.classList.remove("open");
-       });
-     // ===== 依網域決定是否隱藏留言板按鈕與 .zip 檔案 (例如在 neocities 隱藏) =====
-     const isNeocities = window.location.hostname.includes('neocities.org');
-     if (isNeocities) {
-       const boardBtn = document.querySelector('.forum-accent');
-       if (boardBtn) boardBtn.style.display = 'none';
-     }
-
-     // ===== File Explorer =====
-    const filesData = [
-      { name: "autollama.bat", desc: "llama.cpp 啟動器腳本，支援多模型選擇、API 金鑰配置與 Jinja 模板，可一鍵啟動 LLM 推論伺服器。", path: "./files/autollama.bat" },
-      { name: "git-menu.zip", desc: "Git 常用指令的選單式啟動器，附中文說明頁。解壓後把三個檔案放進你的專案資料夾，雙擊 git-menu.bat 即可用選單完成查看狀態、提交、推送、還原等日常操作，不用背指令。捨棄修改這類危險操作需打字確認。內含 git-cheatsheet.html 可離線查閱常用指令與 Windows 換行警告的解法。", path: "./files/git-menu.zip" },
-      { name: "start-chrome-debug-9222.bat", desc: "以遠端除錯模式啟動 Chrome 瀏覽器，連接埠 9222，供自動化工具或爬蟲程式連接操控。", path: "./files/start-chrome-debug-9222.bat" },
-      { name: "Start-SillyTavern.bat", desc: "SillyTavern 酒館的前端啟動腳本，在酒館安裝目錄下執行。簡易防呆，不更新版本，有缺node_modules目錄才用最精簡的參數安裝依賴，接著以正式產品模式執行（效能最佳化）。", path: "./files/Start-SillyTavern.bat" },
-      { name: "UpdateComfyUI.bat", desc: "ComfyUI 一鍵更新工具，自動拉取最新版本並更新依賴套件，保持繪圖工作流程順暢。", path: "./files/UpdateComfyUI.bat" }
-    ];
-    i18n["zh-TW"]["other-files"]="其它檔案";i18n["zh-TW"]["select-file"]="請點選檔案查看說明";
-    i18n["zh-CN"]["other-files"]="其它文件";i18n["zh-CN"]["select-file"]="请点击文件查看说明";
-    i18n["en"]["other-files"]="Other Files";i18n["en"]["select-file"]="Click a file to see description";
-    Array.from(document.querySelectorAll("[data-i18n]")).forEach(function(el){
-      const key=el.dataset.i18n;
-      if(i18n[curLang][key])el.textContent=i18n[curLang][key];
-    });
-    (function(){
-      const folderBtn=document.getElementById("folderBtn");
-      const filePanel=document.getElementById("filePanel");
-      const closeBtn=document.getElementById("filePanelClose");
-      const fileListEl=document.getElementById("fileList");
-      const descContent=document.getElementById("fileDescContent");
-      const descArea=document.getElementById("fileDescArea");
-      const visibleFiles=isNeocities?filesData.filter(function(file){return !/\.zip$/i.test(file.name);}):filesData;
-       folderBtn.addEventListener("click",function(e){e.stopPropagation();filePanel.classList.toggle("open");if(signboardWrapper)signboardWrapper.classList.remove("open");});
-      closeBtn.addEventListener("click",function(){filePanel.classList.remove("open");});
-      visibleFiles.forEach(function(file){
-        const item=document.createElement("div");item.className="file-item";
-        const nameSpan=document.createElement("span");nameSpan.className="file-name";
-        nameSpan.textContent=file.name;
-        nameSpan.addEventListener("click",function(){
-          descContent.textContent=file.desc;descArea.classList.add("has-content");
-          document.querySelectorAll(".file-item").forEach(function(el){el.classList.remove("selected");});
-          item.classList.add("selected");
-        });
-        const dlBtn=document.createElement("a");dlBtn.className="file-download";
-        dlBtn.href=file.path;dlBtn.download=file.name;
-        dlBtn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
-        item.appendChild(nameSpan);item.appendChild(dlBtn);fileListEl.appendChild(item);
-      });
-      document.addEventListener("click",function(e){
-        if(filePanel.classList.contains("open")&&!filePanel.contains(e.target)&&!folderBtn.contains(e.target))filePanel.classList.remove("open");
-      });
-    })();
-   })();
- </script>
-  </body>
- </html>
+  </dialog>
+</body>
+</html>

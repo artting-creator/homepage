@@ -2,919 +2,196 @@
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>簡易音樂播放器 SimpleAudioPlayer - Google Play 上架</title>
-  <style>
-    :root {
-      --primary: #6C5CE7;
-      --primary-hover: #5b4bc4;
-      --secondary: #A29BFE;
-      --accent: #00cec9;
-      --play-green: #01875f;
-      --play-green-hover: #016c4c;
-      --text-main: #102a43;
-      --text-sub: #2c3e50;
-    }
-    
-    html {
-      overflow-x: hidden;
-      scroll-behavior: smooth;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif;
-      background-image: linear-gradient(155deg, rgba(237, 246, 255, 0.45), rgba(247, 249, 252, 0.25)), url("../bg-home.webp");
-      background-size: cover;
-      background-position: center;
-      background-attachment: fixed;
-      color: var(--text-main);
-      line-height: 1.6;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      overflow-x: hidden;
-      padding: 2rem 1rem;
-      transition: background-image 0.3s ease, color 0.3s ease;
-    }
-    
-    body.dark {
-      background-image: linear-gradient(155deg, rgba(8, 18, 30, 0.72), rgba(12, 22, 40, 0.58)), url("../bg-home.webp");
-      color: #c8d6e5;
-    }
-    
-    body.dark p, body.dark .subtitle { color: #b2bec3; }
-    body.dark h1 { background: none; color: #fff; -webkit-text-fill-color: initial; }
-    body.dark .glass-card { background: rgba(15, 23, 42, 0.65); border-color: rgba(255, 255, 255, 0.12); }
-    body.dark .feature-item { background: rgba(0, 0, 0, 0.3); border-color: rgba(255, 255, 255, 0.08); }
-    body.dark .notice { background: rgba(255, 243, 205, 0.08); color: #dfe6e9; border-left-color: #f1c40f; }
-    body.dark .keyword-tag { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.2); color: #64ffda; }
-
-    /* Top Bar & Buttons */
-    .top-bar { position: fixed; top: 20px; right: 20px; z-index: 50; display: flex; gap: 8px; }
-    .theme-btn, .select-button { 
-      background: rgba(255, 255, 255, 0.85); 
-      backdrop-filter: blur(10px); 
-      border: 1px solid rgba(255, 255, 255, 0.6); 
-      border-radius: 12px; 
-      padding: 10px 18px; 
-      font-family: inherit; 
-      font-size: 0.95rem; 
-      font-weight: 600;
-      color: #102a43; 
-      cursor: pointer; 
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); 
-      transition: all 0.2s ease;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .theme-btn:hover, .select-button:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.12); }
-    body.dark .theme-btn, body.dark .select-button { background: rgba(25, 35, 55, 0.85); border-color: rgba(100, 130, 180, 0.3); color: #c8d6e5; }
-
-    /* Language Dropdown Select */
-    .custom-select { position: relative; display: inline-block; }
-    .select-options { 
-      display: none; 
-      position: absolute; 
-      top: calc(100% + 6px); 
-      right: 0; 
-      min-width: 130px; 
-      background: rgba(255, 255, 255, 0.9); 
-      backdrop-filter: blur(12px); 
-      border: 1px solid rgba(255, 255, 255, 0.6); 
-      border-radius: 12px; 
-      box-shadow: 0 8px 24px rgba(0,0,0,0.15); 
-      z-index: 100; 
-      overflow: hidden; 
-    }
-    .custom-select.open .select-options { display: block; }
-    .option { padding: 10px 16px; cursor: pointer; font-size: 0.9rem; color: #102a43; font-weight: 500; transition: background 0.2s; }
-    .option:hover, .option.selected { background: rgba(108, 92, 231, 0.15); font-weight: 700; }
-    body.dark .select-options { background: rgba(25, 35, 55, 0.9); border-color: rgba(100, 130, 180, 0.3); }
-    body.dark .option { color: #c8d6e5; }
-    body.dark .option:hover, body.dark .option.selected { background: rgba(162, 155, 254, 0.2); }
-
-    .home-btn { 
-      position: fixed; 
-      top: 20px; 
-      left: 20px; 
-      z-index: 50; 
-      padding: 10px 18px; 
-      background: rgba(255,255,255,0.85); 
-      backdrop-filter: blur(10px); 
-      border-radius: 12px; 
-      color: #102a43; 
-      text-decoration: none; 
-      border: 1px solid rgba(255,255,255,0.6); 
-      font-weight: 600; 
-      box-shadow: 0 4px 12px rgba(0,0,0,0.08); 
-      transition: all 0.2s ease; 
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .home-btn:hover { background: rgba(255, 255, 255, 0.98); transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.12); }
-    body.dark .home-btn { background: rgba(25, 35, 55, 0.85); border-color: rgba(100, 130, 180, 0.3); color: #c8d6e5; }
-    body.dark .home-btn:hover { background: rgba(35, 50, 75, 0.95); }
-
-    /* Transparent Modes */
-    body.transparent .glass-card { background: rgba(255, 255, 255, 0.25); }
-    body.transparent .feature-item { background: rgba(255, 255, 255, 0.2); }
-    body.transparent .home-btn, body.transparent .theme-btn, body.transparent .select-button { background: rgba(255, 255, 255, 0.45); }
-    body.dark.transparent .glass-card { background: rgba(0, 0, 0, 0.25); border-color: rgba(255, 255, 255, 0.08); }
-    body.dark.transparent .feature-item { background: rgba(0, 0, 0, 0.18); }
-    body.dark.transparent .notice { background: rgba(0, 0, 0, 0.18); }
-    body.dark.transparent .home-btn, body.dark.transparent .theme-btn, body.dark.transparent .select-button { background: rgba(25, 35, 55, 0.5); border-color: rgba(100, 130, 180, 0.2); }
-    body.transparent .select-options { background: rgba(255, 255, 255, 0.45); border-color: rgba(255, 255, 255, 0.35); }
-    body.dark.transparent .select-options { background: rgba(25, 35, 55, 0.5); border-color: rgba(100, 130, 180, 0.2); }
-
-    .container {
-      max-width: 960px;
-      width: 100%;
-      z-index: 1;
-      margin-top: 3.5rem;
-    }
-
-    header {
-      text-align: center;
-      margin-bottom: 2.5rem;
-      animation: fadeInDown 0.8s ease-out;
-    }
-
-    .badge-status {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 16px;
-      border-radius: 50px;
-      background: linear-gradient(135deg, #10b981, #059669);
-      color: white;
-      font-size: 0.9rem;
-      font-weight: 700;
-      letter-spacing: 0.5px;
-      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
-      margin-bottom: 1rem;
-      animation: pulseGlow 2s infinite alternate;
-    }
-
-    @keyframes pulseGlow {
-      from { box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35); }
-      to { box-shadow: 0 6px 20px rgba(16, 185, 129, 0.6); }
-    }
-
-    h1 {
-      font-size: 2.8rem;
-      font-weight: 800;
-      margin-bottom: 0.75rem;
-      color: #102a43;
-      letter-spacing: -0.5px;
-    }
-
-    .subtitle {
-      font-size: 1.15rem;
-      color: #334155;
-      font-weight: 500;
-      max-width: 680px;
-      margin: 0 auto;
-    }
-
-    .glass-card {
-      background: rgba(255, 255, 255, 0.72);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.9);
-      border-radius: 24px;
-      padding: 2.2rem;
-      margin-bottom: 2rem;
-      box-shadow: 0 10px 35px rgba(0, 0, 0, 0.07);
-      animation: fadeInUp 0.8s ease-out backwards;
-      transition: border-color 0.3s ease, background 0.3s ease;
-    }
-
-    .glass-card:nth-child(2) { animation-delay: 0.15s; }
-    .glass-card:nth-child(3) { animation-delay: 0.3s; }
-    .glass-card:nth-child(4) { animation-delay: 0.45s; }
-    .glass-card:nth-child(5) { animation-delay: 0.6s; }
-
-    h2 {
-      font-size: 1.65rem;
-      font-weight: 700;
-      margin-bottom: 1.25rem;
-      color: #0284c7;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    body.dark h2 {
-      color: #38bdf8;
-    }
-
-    p {
-      margin-bottom: 1rem;
-      color: #334155;
-    }
-
-    /* Primary CTA Buttons */
-    .cta-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.85rem;
-      align-items: center;
-      margin: 1.5rem 0;
-    }
-
-    .btn-playstore {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 0.9rem 1.8rem;
-      border-radius: 14px;
-      background: linear-gradient(135deg, var(--play-green), #006644);
-      color: #ffffff;
-      text-decoration: none;
-      font-weight: 700;
-      font-size: 1.05rem;
-      transition: all 0.25s ease;
-      box-shadow: 0 6px 20px rgba(1, 135, 95, 0.35);
-    }
-
-    .btn-playstore:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 8px 25px rgba(1, 135, 95, 0.5);
-      background: linear-gradient(135deg, #01996c, #017a52);
-    }
-
-    .btn-windows {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 0.9rem 1.8rem;
-      border-radius: 14px;
-      background: linear-gradient(135deg, #0284c7, #0369a1);
-      color: #ffffff;
-      text-decoration: none;
-      font-weight: 700;
-      font-size: 1.05rem;
-      transition: all 0.25s ease;
-      box-shadow: 0 6px 20px rgba(2, 132, 199, 0.35);
-    }
-
-    .btn-windows:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 8px 25px rgba(2, 132, 199, 0.5);
-      background: linear-gradient(135deg, #0ea5e9, #0284c7);
-    }
-
-    /* Keyword Search Tip Box */
-    .search-guide-box {
-      background: rgba(240, 249, 255, 0.75);
-      border: 1px solid rgba(186, 230, 253, 0.8);
-      border-radius: 16px;
-      padding: 1.4rem 1.6rem;
-      margin-top: 1.5rem;
-      border-left: 5px solid #0284c7;
-    }
-
-    body.dark .search-guide-box {
-      background: rgba(12, 45, 72, 0.45);
-      border-color: rgba(56, 189, 248, 0.25);
-      border-left-color: #38bdf8;
-    }
-
-    .search-guide-title {
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: #0369a1;
-      margin-bottom: 0.6rem;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    body.dark .search-guide-title { color: #7dd3fc; }
-
-    .keyword-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      margin: 0.8rem 0;
-    }
-
-    .keyword-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 14px;
-      background: #ffffff;
-      border: 1.5px dashed #0284c7;
-      border-radius: 10px;
-      font-family: monospace, sans-serif;
-      font-size: 0.98rem;
-      font-weight: 700;
-      color: #0369a1;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
-    }
-
-    .copy-btn {
-      background: #e0f2fe;
-      border: none;
-      color: #0284c7;
-      padding: 4px 8px;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 0.8rem;
-      font-weight: 600;
-      transition: all 0.2s;
-    }
-    .copy-btn:hover {
-      background: #0284c7;
-      color: #fff;
-    }
-
-    /* Notice box */
-    .notice {
-      font-size: 0.93rem;
-      color: #475569;
-      background: rgba(254, 243, 199, 0.65);
-      padding: 1.1rem 1.3rem;
-      border-radius: 14px;
-      margin-top: 1.25rem;
-      border-left: 4px solid #f59e0b;
-      line-height: 1.6;
-    }
-
-    /* Features Grid */
-    .features-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 1.3rem;
-      margin-top: 1.5rem;
-    }
-
-    .feature-item {
-      background: rgba(255, 255, 255, 0.55);
-      padding: 1.6rem;
-      border-radius: 18px;
-      border: 1px solid rgba(255, 255, 255, 0.7);
-      transition: all 0.3s ease;
-    }
-
-    .feature-item:hover {
-      background: rgba(255, 255, 255, 0.85);
-      transform: translateY(-4px);
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
-    }
-
-    .feature-icon {
-      font-size: 2.2rem;
-      margin-bottom: 0.8rem;
-      display: inline-block;
-      padding: 8px 14px;
-      border-radius: 14px;
-      background: rgba(108, 92, 231, 0.1);
-    }
-
-    .feature-title {
-      font-size: 1.18rem;
-      font-weight: 700;
-      color: #0284c7;
-      margin-bottom: 0.5rem;
-    }
-
-    body.dark .feature-title { color: #38bdf8; }
-
-    /* WebP Screenshots Grid */
-    .screenshots-container {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 1.25rem;
-      padding: 0.5rem 0;
-    }
-
-    .screenshot-card {
-      position: relative;
-      border-radius: 18px;
-      overflow: hidden;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.5);
-      background: rgba(0,0,0,0.03);
-      aspect-ratio: 9 / 19.5;
-    }
-
-    .screenshot-card img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    /* Toast Notification */
-    .toast {
-      position: fixed;
-      bottom: 30px;
-      left: 50%;
-      transform: translateX(-50%) translateY(100px);
-      background: rgba(15, 23, 42, 0.9);
-      color: #fff;
-      padding: 10px 24px;
-      border-radius: 50px;
-      font-size: 0.92rem;
-      font-weight: 600;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-      z-index: 2000;
-      opacity: 0;
-      transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-    }
-    .toast.show {
-      transform: translateX(-50%) translateY(0);
-      opacity: 1;
-    }
-
-    .footer {
-      text-align: center;
-      margin-top: 3rem;
-      padding-top: 2rem;
-      border-top: 1px solid rgba(0, 0, 0, 0.1);
-      color: #64748b;
-      font-size: 0.9rem;
-    }
-    body.dark .footer { border-top-color: rgba(255,255,255,0.1); color: #94a3b8; }
-
-    @keyframes fadeInDown {
-      from { opacity: 0; transform: translateY(-20px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    @keyframes fadeInUp {
-      from { opacity: 0; transform: translateY(20px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    @media (max-width: 768px) {
-      h1 { font-size: 2.1rem; }
-      .glass-card { padding: 1.5rem; }
-      header { margin-top: 3.5rem; }
-      .top-bar { top: 14px; right: 14px; }
-      .home-btn { top: 14px; left: 14px; padding: 8px 14px; font-size: 0.88rem; }
-      .theme-btn, .select-button { padding: 8px 14px; font-size: 0.88rem; }
-      .screenshots-container { grid-template-columns: repeat(2, 1fr); gap: 0.85rem; }
-    }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-cn="简易音乐播放器｜Android 与 Windows" data-en="Simple Audio Player for Android and Windows">簡易音樂播放器｜Android 與 Windows</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="./player.css">
+  <script src="../site.js" defer></script>
+  <script src="./player.js" defer></script>
 </head>
-<body>
-
-  <!-- 返回首頁 -->
-  <a href="../index.html" class="home-btn">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
-    <span data-i18n="home">首頁</span>
-  </a>
-
-  <!-- 右上角工具列 (語系選擇 + 主題切換) -->
-  <div class="top-bar">
-    <div class="custom-select" id="langSelectWrapper">
-      <button class="select-button" id="langButton">
-        <span id="langText">中文</span>
-        <span class="arrow">&#9660;</span>
-      </button>
-      <div class="select-options" id="langOptions">
-        <div class="option selected" data-value="zh-TW">繁體介面</div>
-        <div class="option" data-value="zh-CN">简体介面</div>
-        <div class="option" data-value="en">English UI</div>
-      </div>
+<body class="player">
+  <header class="site-bar">
+    <a class="control home-link" href="../index.html"><svg class="icon back" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m6-6-6 6 6 6"/></svg><span data-cn="首页" data-en="Home">首頁</span></a>
+    <div class="preferences">
+      <label class="control">
+        <span class="sr-only" data-cn="语言" data-en="Language">語言</span>
+        <svg class="icon globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
+        <select id="language">
+          <option value="zh-TW" lang="zh-TW">繁體中文</option>
+          <option value="zh-CN" lang="zh-CN">简体中文</option>
+          <option value="en" lang="en">English</option>
+        </select><svg class="icon down" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </label>
+      <label class="control">
+        <span class="sr-only" data-cn="主题" data-en="Theme">主題</span>
+        <svg class="icon sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+        <svg class="icon moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg>
+        <select id="theme">
+          <option value="light" data-cn="浅色" data-en="Light">淺色</option>
+          <option value="light-transparent" data-cn="浅色透明" data-en="Light glass">淺色透明</option>
+          <option value="dark" data-cn="深色" data-en="Dark">深色</option>
+          <option value="dark-transparent" data-cn="深色透明" data-en="Dark glass">深色透明</option>
+        </select><svg class="icon down" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </label>
     </div>
-    <button id="themeToggle" class="theme-btn">☀️ 淺色</button>
-  </div>
-
-  <div class="container">
-    <header>
-      <div class="badge-status">
-        <span>🎉</span> <span data-i18n="badge-status">正式版上架 (Google Play)</span>
-      </div>
-      <h1 data-i18n="page-title">簡易音樂播放器</h1>
-      <p class="subtitle" data-i18n="subtitle">Android 音訊播放器，極簡、穩定、支援睡眠定時與動態字幕！</p>
-    </header>
-
-    <!-- 正式版下載區塊 -->
-    <section class="glass-card">
-      <h2>🚀 <span data-i18n="open-beta-title">正式版上架</span></h2>
-      <p data-i18n="open-beta-desc">本應用程式正式在 <strong>Google Play 上架</strong>！任何使用者皆可直接前往 Play 商店下載安裝。</p>
-      
-      <div class="cta-group">
-        <a id="playstore-link" href="https://play.google.com/store/apps/details?id=com.dy.simpleaudioplayer" target="_blank" rel="noopener" class="btn-playstore">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M3.609 1.814L13.792 12 3.61 22.186a2.372 2.372 0 0 1-.61-1.615V3.429c0-.624.225-1.19.609-1.615zM15.206 13.414l2.766 2.766-12.784 7.35 10.018-10.116zm0-2.828L5.188.47 17.972 7.82l-2.766 2.766zM19.386 9.234l2.428 1.4c.732.422.732 1.31 0 1.732l-2.428 1.4-2.122-2.122 2.122-2.11z"/>
-          </svg>
-          <span data-i18n="download-playstore">前往 Play 商店下載</span>
-        </a>
-      </div>
-
-      <!-- 搜尋引導 Tip Box -->
-      <div class="search-guide-box">
-        <div class="search-guide-title">
-          <span>🔍</span> <span data-i18n="search-guide-title">如何在 Play 商店搜尋找到本軟體？</span>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="intro">
+        <span class="badge" data-cn="Google Play 正式上架" data-en="Available on Google Play">Google Play 正式上架</span>
+        <h1 data-cn="简易音乐播放器" data-en="Simple Audio Player">簡易音樂播放器</h1>
+        <p data-cn="在 Android 和 Windows 上听音乐、听书。跟着字幕练习外语，或在睡前设置自动停止播放。" data-en="Enjoy music and audiobooks on Android and Windows. Follow synced lyrics and set a sleep timer at bedtime.">在 Android 和 Windows 上聽音樂、聽書。跟著字幕練習外語，或在睡前設定自動停止播放。</p>
+        <ul class="highlights">
+          <li><svg class="icon check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span data-cn="本地播放" data-en="Local playback">本機播放</span></li>
+          <li><svg class="icon check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span data-cn="动态字幕" data-en="Synced lyrics">動態字幕</span></li>
+          <li><svg class="icon check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span data-cn="四种定时" data-en="Four timer modes">四種定時</span></li>
+        </ul>
+        <div class="downloads">
+          <a id="playstore-link" href="https://play.google.com/store/apps/details?id=com.dy.simpleaudioplayer" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.609 1.814L13.792 12 3.61 22.186a2.372 2.372 0 0 1-.61-1.615V3.429c0-.624.225-1.19.609-1.615zM15.206 13.414l2.766 2.766-12.784 7.35 10.018-10.116zm0-2.828L5.188.47 17.972 7.82l-2.766 2.766zM19.386 9.234l2.428 1.4c.732.422.732 1.31 0 1.732l-2.428 1.4-2.122-2.122 2.122-2.11z"/></svg>
+            <span><small>Android 7.0+</small><strong data-cn="前往 Google Play" data-en="Get on Google Play">前往 Google Play</strong></span>
+          </a>
+          <a id="windows-download-link" href="https://github.com/artting-creator/homepage/releases/latest" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.45L10.94 4.35V11.4H3V5.45ZM11.96 4.2L21 2.95V11.4H11.96V4.2ZM3 12.4H10.94V19.45L3 18.35V12.4ZM11.96 12.4H21V20.85L11.96 19.6V12.4Z"/></svg>
+            <span><small data-cn="免费 · ZIP" data-en="Free download · ZIP">免費 · ZIP</small><strong data-cn="下载 Windows 免安装版" data-en="Windows Portable">下載 Windows 免安裝版</strong></span>
+          </a>
         </div>
-        <p style="margin-bottom: 0.5rem; font-size: 0.95rem;" data-i18n="search-guide-desc">
-          請直接在 Play 商店搜尋：
-        </p>
-        <div class="keyword-list">
-          <div class="keyword-tag">
-            簡易音樂播放器 dy
-            <button class="copy-btn" onclick="copyText('簡易音樂播放器 dy')" data-i18n="copy-btn">複製</button>
+        <details class="search-guide">
+          <summary><span data-cn="在 Play 商店找不到？" data-en="Can’t find it on Google Play?">在 Play 商店找不到？</span><svg class="icon down" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <p data-cn="把作者代号一起输入，试试以下任一组关键词。" data-en="Search with the developer name using either phrase below.">把作者代號一起輸入，試試以下任一組關鍵字。</p>
+          <div class="keyword">
+            <span lang="zh-TW">簡易音樂播放器 dy</span>
+            <button><svg class="icon copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4H5a2 2 0 0 0-2 2v9"/></svg><span data-cn="复制" data-en="Copy">複製</span><span class="sr-only" data-cn=" 簡易音樂播放器 dy" data-en=" 簡易音樂播放器 dy"> 簡易音樂播放器 dy</span></button>
           </div>
-          <div class="keyword-tag">
-            簡易音樂播放器 dy altus
-            <button class="copy-btn" onclick="copyText('簡易音樂播放器 dy altus')" data-i18n="copy-btn">複製</button>
+          <div class="keyword">
+            <span lang="zh-TW">簡易音樂播放器 dy altus</span>
+            <button><svg class="icon copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4H5a2 2 0 0 0-2 2v9"/></svg><span data-cn="复制" data-en="Copy">複製</span><span class="sr-only" data-cn=" 簡易音樂播放器 dy altus" data-en=" 簡易音樂播放器 dy altus"> 簡易音樂播放器 dy altus</span></button>
           </div>
-        </div>
-        <p style="margin-bottom: 0; font-size: 0.88rem; color: #64748b;">
-          💡 <span data-i18n="search-tip">提示：只輸入「簡易音樂播放器」排不進搜尋結果裡，得加上作者代號才找得到。</span>
-        </p>
+          <div role="status"></div>
+          <span hidden id="copy-ok" data-cn="已复制" data-en="Copied">已複製</span>
+          <span hidden id="copy-error" data-cn="请手动复制" data-en="Please copy manually">請手動複製</span>
+        </details>
       </div>
-
-      <div class="notice">
-        <strong><span data-i18n="feedback-title">💬 問題與需求回報：</span></strong><br>
-        <span data-i18n="feedback-desc">感謝每一位參與測試與使用的朋友！如果您在使用過程中有任何建議、需求或問題反饋，歡迎發送電子郵件至：</span>
-        <a href="mailto:altus.dy@gmail.com" style="color: inherit; font-weight: 700;">altus.dy@gmail.com</a><br>
-      </div>
-    </section>
-
-    <!-- Windows 免安裝版下載區塊 -->
-    <section class="glass-card">
-      <h2>💻 <span data-i18n="windows-title">Windows 免安裝版</span></h2>
-      <p data-i18n="windows-desc">功能與 Android 版大致相同，但與 Google 無關，目前可免費使用。</p>
-
-      <div class="cta-group" style="margin-bottom: 0;">
-        <a id="windows-download-link" href="https://github.com/artting-creator/homepage/releases/latest" target="_blank" rel="noopener" class="btn-windows">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M3 5.45L10.94 4.35V11.4H3V5.45ZM11.96 4.2L21 2.95V11.4H11.96V4.2ZM3 12.4H10.94V19.45L3 18.35V12.4ZM11.96 12.4H21V20.85L11.96 19.6V12.4Z"/>
-          </svg>
-          <span data-i18n="download-windows">下載 Windows 免安裝版</span>
-        </a>
+      <div class="showcase">
+        <svg class="wave" viewBox="0 0 440 200" aria-hidden="true">
+          <path id="signal" d="M5 94v12m10-24v36m10-53v70m10-47v24m10-63v102m10-80v58m10-94v130m10-81v32m10-62v92m10-133v174m10-122v70m10-58v46m10-80v114m10-90v66"/>
+          <use href="#signal" transform="translate(440 0) scale(-1 1)"/>
+        </svg>
+        <button class="device" aria-haspopup="dialog">
+          <span class="sr-only" data-cn="放大播放主画面" data-en="Enlarge player home">放大播放主畫面</span>
+          <img src="./picture/2026-12-21-01.webp" width="1080" height="2400" fetchpriority="high" alt="">
+        </button>
       </div>
     </section>
 
-    <!-- 核心功能特色區塊 -->
-    <section class="glass-card">
-      <h2>🎵 <span data-i18n="features-title">核心功能特色</span></h2>
-      <p data-i18n="features-desc">無論是聆聽喜愛的音樂歌曲、聽書學習、睡眠定時，都能給您極簡順暢的聆聽體驗！</p>
-      <p data-i18n="sys-req">系統需求：Android 7.0以上</p>
-
-      <div class="features-grid">
-        <div class="feature-item">
-          <div class="feature-icon">🔒</div>
-          <div class="feature-title" data-i18n="feat5-title">沒有網路權限</div>
-          <p data-i18n="feat5-desc">本 App 未申請網路權限，技術上就無法上傳任何東西。不收集、不追蹤、無廣告，所有播放與檔案操作都在您的裝置上完成。</p>
-        </div>
-
-        <div class="feature-item">
-          <div class="feature-icon">⏱️</div>
-          <div class="feature-title" data-i18n="feat2-title">四種定時模式</div>
-          <p data-i18n="feat2-desc">依時間倒數、依播放次數、間隔時間（播放 X 分鐘、休息 Y 分鐘，重複 N 輪）、間隔次數（播放 X 首後休息）。結束後可選擇停止、暫停、退出，也能反過來自動開始播放。</p>
-        </div>
-
-        <div class="feature-item">
-          <div class="feature-icon">📝</div>
-          <div class="feature-title" data-i18n="feat3-title">動態歌詞字幕</div>
-          <p data-i18n="feat3-desc">支援 SRT 等格式動態字幕與各類靜態歌詞，可調整時間偏移對齊。跟著字幕對齊哼唱、聽書或研讀外語教材事半功倍。</p>
-        </div>
-
-        <div class="feature-item">
-          <div class="feature-icon">🎧</div>
-          <div class="feature-title" data-i18n="feat1-title">完美本地播放</div>
-          <p data-i18n="feat1-desc">支援手機內各類常見音訊格式，影片檔也可以只播聲音當成音樂聽。內建播放清單與播放紀錄管理，並自動讀取 ID3 封面。</p>
-        </div>
-
-        <div class="feature-item">
-          <div class="feature-icon">✨</div>
-          <div class="feature-title" data-i18n="feat4-title">現代化美學介面</div>
-          <p data-i18n="feat4-desc">多組主題配色與明暗切換、可調整介面與字幕字級。支援繁中、簡中、英文、日文多國語言介面，直覺好上手。</p>
-        </div>
-
-        <div class="feature-item">
-          <div class="feature-icon">📢</div>
-          <div class="feature-title" data-i18n="feat6-title">整點報時</div>
-          <p data-i18n="feat6-desc">整點報時可使用語音播報，可附加電量通知，可播放音樂。</p>
-        </div>
-
-        <div class="feature-item">
-          <div class="feature-icon">⏰</div>
-          <div class="feature-title" data-i18n="feat7-title">音樂鬧鐘</div>
-          <p data-i18n="feat7-desc">鬧鐘響鈴可播放音樂，可自訂次數或時間限制。</p>
-        </div>
-
-        <div class="feature-item">
-          <div class="feature-icon">🐛</div>
-          <div class="feature-title" data-i18n="feat8-title">寵物養成與音遊</div>
-          <p data-i18n="feat8-desc">除錯記錄可養成寵物毛蟲，啟動舞台玩節拍打擊音遊。</p>
-        </div>
+    <section class="features">
+      <h2 data-cn="核心功能" data-en="Key features">核心功能</h2>
+      <div class="feature-grid">
+        <details class="glass">
+          <summary>
+            <svg class="icon audio" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16v-4a9 9 0 0 1 18 0v4"/><rect x="3" y="12" width="4" height="8" rx="2"/><rect x="17" y="12" width="4" height="8" rx="2"/></svg><svg class="icon down" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            <strong data-cn="本地播放" data-en="Local playback">本機播放</strong>
+            <span data-cn="播放音乐与视频音轨" data-en="Audio and video soundtracks">播放音樂與影片音軌</span>
+          </summary>
+          <p data-cn="支持常见音频格式，也能只听视频的声音。用播放列表整理曲目，从播放记录找回听过的歌，并显示 ID3 封面。" data-en="Play common audio formats or listen to the audio from a video. Organize tracks in playlists, revisit your history and see embedded ID3 cover art.">支援常見音訊格式，也能只聽影片的聲音。用播放清單整理曲目，從播放紀錄找回聽過的歌，並顯示 ID3 封面。</p>
+        </details>
+        <details class="glass">
+          <summary>
+            <svg class="icon timer" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 8v4l3 2m3-8 2-2"/></svg><svg class="icon down" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            <strong data-cn="四种定时模式" data-en="Four timer modes">四種定時模式</strong>
+            <span data-cn="按时间或播放次数安排休息" data-en="Set a duration or track count">依時間或播放次數安排休息</span>
+          </summary>
+          <p data-cn="可选倒计时、播放次数、间隔时间或间隔次数。到时可停止、暂停、退出，或反过来自动开始播放。" data-en="Count down by time or tracks, or alternate playback and rest using either measure. Stop, pause, exit or start playback when the timer ends.">可選倒數、播放次數、間隔時間或間隔次數。到時可停止、暫停、退出，或反過來自動開始播放。</p>
+        </details>
+        <details class="glass">
+          <summary>
+            <svg class="icon lyrics" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M6 12h3m4 0h5M6 16h8"/></svg><svg class="icon down" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            <strong data-cn="动态歌词字幕" data-en="Lyrics & subtitles">動態歌詞字幕</strong>
+            <span data-cn="支持 SRT 与静态歌词" data-en="SRT and plain lyrics">支援 SRT 與靜態歌詞</span>
+          </summary>
+          <p data-cn="可调整字幕的时间偏移，让文字跟上声音。听歌、听书或练习外语时都能对照。" data-en="Adjust subtitle timing to follow along with songs, audiobooks or language lessons.">可調整字幕的時間偏移，讓文字跟上聲音。聽歌、聽書或練習外語時都能對照。</p>
+        </details>
+        <details class="glass">
+          <summary>
+            <svg class="icon privacy" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C9 4 7 5 4 5v6q0 7 8 11 8-4 8-11V5q-4 0-8-3ZM8 12l3 3 5-6"/></svg><svg class="icon down" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            <strong data-cn="隐私与联网" data-en="Privacy & network">隱私與連線</strong>
+            <span data-cn="Android 与 Windows 的区别" data-en="How each platform connects">Android 與 Windows 的差異</span>
+          </summary>
+          <p data-cn="Android 版未请求互联网权限。Windows 版使用语音 AI 时，会把语音发送到你设置的服务。" data-en="The Android app does not request internet permission. When you use voice AI on Windows, your audio goes to the service you configure.">Android 版未要求網際網路權限。Windows 版使用語音 AI 時，會把語音送到你設定的服務。</p>
+        </details>
+        <details class="glass">
+          <summary>
+            <svg class="icon tune" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h5m4 0h9M3 17h10m4 0h4"/><circle cx="10" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg><svg class="icon down" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            <strong data-cn="外观与语言" data-en="Themes & languages">外觀與語言</strong>
+            <span data-cn="切换主题、字号与语言" data-en="Adjust colors and text size">切換主題、字級與語言</span>
+          </summary>
+          <p data-cn="可切换明暗配色，分别调整界面与字幕字号。支持繁体中文、简体中文、英文和日文。" data-en="Choose light or dark themes and resize interface and subtitle text separately. Available in Traditional Chinese, Simplified Chinese, English and Japanese.">可切換明暗配色，分別調整介面與字幕字級。支援繁體中文、簡體中文、英文和日文。</p>
+        </details>
+        <details class="glass">
+          <summary>
+            <svg class="icon bell" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10a6 6 0 1 1 12 0c0 4 2 5 2 7H4c0-2 2-3 2-7Zm4 10q2 2 4 0M12 2v2"/></svg><svg class="icon down" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            <strong data-cn="整点报时" data-en="Hourly chime">整點報時</strong>
+            <span data-cn="用语音或音乐提醒时间" data-en="Hear the time on the hour">用語音或音樂提醒時間</span>
+          </summary>
+          <p data-cn="整点可播报时间，搭配电量通知或音乐播放。" data-en="Add a battery level announcement or play music with the hourly time reminder.">整點可播報時間，搭配電量通知或音樂播放。</p>
+        </details>
+        <details class="glass">
+          <summary>
+            <svg class="icon alarm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="m3 6 4-4m10 0 4 4M12 9v4l3 2M5 21l1-2m12 0 1 2"/></svg><svg class="icon down" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            <strong data-cn="音乐闹钟" data-en="Music alarm">音樂鬧鐘</strong>
+            <span data-cn="用喜欢的音乐叫醒自己" data-en="Wake up to your music">用喜歡的音樂叫醒自己</span>
+          </summary>
+          <p data-cn="选择闹钟音乐，设置响铃次数或播放时间上限。" data-en="Choose a track and set a repeat count or a time limit for the alarm.">選擇鬧鐘音樂，設定響鈴次數或播放時間上限。</p>
+        </details>
+        <details class="glass">
+          <summary>
+            <svg class="icon game" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h8q4 0 5 6l1 5q0 5-5 1l-2-2H9l-2 2q-5 4-5-1l1-5q1-6 5-6ZM6 11h4m-2-2v4m7-1h.1M18 10h.1"/></svg><svg class="icon down" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            <strong data-cn="宠物与音游" data-en="Pet & rhythm game">寵物與音遊</strong>
+            <span data-cn="养成毛虫，跟着节拍玩" data-en="Raise a pet and play along">養成毛蟲，跟著節拍玩</span>
+          </summary>
+          <p data-cn="从调试记录养成宠物毛虫，开启舞台后可跟着节奏打拍子。" data-en="Raise a caterpillar in the debug log and open the stage to play a rhythm game.">從除錯記錄養成寵物毛蟲，開啟舞台後可跟著節奏打拍子。</p>
+        </details>
       </div>
     </section>
 
-    <!-- 預覽畫面區塊 (WebP 高效載入) -->
-    <section class="glass-card">
-      <h2>📸 <span data-i18n="preview-title">軟體預覽</span></h2>
-      
-      <div class="screenshots-container">
-        <div class="screenshot-card">
-          <img src="./picture/2026-07-27-01.webp" alt="軟體預覽畫面 1" width="360" height="640" loading="lazy">
-        </div>
-        <div class="screenshot-card">
-          <img src="./picture/2026-07-27-02.webp" alt="軟體預覽畫面 2" width="360" height="640" loading="lazy">
-        </div>
-        <div class="screenshot-card">
-          <img src="./picture/2026-07-27-09.webp" alt="軟體預覽畫面 3" width="360" height="640" loading="lazy">
-        </div>
-        <div class="screenshot-card">
-          <img src="./picture/2026-08-01-01.webp" alt="軟體預覽畫面 4" width="360" height="640" loading="lazy">
-        </div>
+    <section class="previews">
+      <h2 data-cn="软件预览" data-en="App screenshots">軟體預覽</h2>
+      <div class="screenshots">
+        <button class="glass" aria-haspopup="dialog">
+          <img src="./picture/2026-12-21-01.webp" alt="播放主畫面" aria-labelledby="caption-0" width="1080" height="2400" loading="lazy">
+          <span id="caption-0" data-cn="播放主画面" data-en="Player home">播放主畫面</span><svg class="icon zoom" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></svg>
+        </button>
+        <button class="glass" aria-haspopup="dialog">
+          <img src="./picture/2026-07-27-02.webp" alt="播放紀錄" aria-labelledby="caption-1" width="360" height="640" loading="lazy">
+          <span id="caption-1" data-cn="播放记录" data-en="Play history">播放紀錄</span><svg class="icon zoom" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></svg>
+        </button>
+        <button class="glass" aria-haspopup="dialog">
+          <img src="./picture/2026-07-27-09.webp" alt="動態歌詞" aria-labelledby="caption-2" width="360" height="640" loading="lazy">
+          <span id="caption-2" data-cn="动态歌词" data-en="Synced lyrics">動態歌詞</span><svg class="icon zoom" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></svg>
+        </button>
+        <button class="glass" aria-haspopup="dialog">
+          <img src="./picture/2026-08-01-01.webp" alt="定時設定" aria-labelledby="caption-3" width="360" height="640" loading="lazy">
+          <span id="caption-3" data-cn="定时设置" data-en="Timer">定時設定</span><svg class="icon zoom" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></svg>
+        </button>
       </div>
     </section>
-
-    <footer class="footer">
-      <p>Powered by Artting | 簡易音樂播放器 SimpleAudioPlayer</p>
-      <p>聯絡信箱：<a href="mailto:altus.dy@gmail.com" style="color: inherit;">altus.dy@gmail.com</a></p>
-      <p><a href="./google_developer_policy.htm" style="color: inherit;">隱私權政策 (Privacy Policy)</a></p>
-    </footer>
-  </div>
-
-  <!-- Toast Notification -->
-  <div id="toast" class="toast">已複製關鍵字！</div>
-
-  <script>
-    (function(){
-      const i18n = {
-        "zh-TW": {
-          "home": "首頁",
-          "badge-status": "正式版上架 (Google Play)",
-          "page-title": "簡易音樂播放器",
-          "subtitle": "Android 音訊播放器，極簡、穩定、支援睡眠定時與動態字幕！",
-          "open-beta-title": "正式版上架",
-          "open-beta-desc": "本應用程式正式在 Google Play 上架！任何使用者皆可直接前往 Play 商店下載安裝。",
-          "download-playstore": "前往 Play 商店下載",
-          "windows-title": "Windows 免安裝版",
-          "windows-desc": "功能與 Android 版大致相同，但與 Google 無關，目前可免費使用。",
-          "download-windows": "下載 Windows 免安裝版",
-          "search-guide-title": "如何在 Play 商店搜尋找到本軟體？",
-          "search-guide-desc": "請直接在 Play 商店搜尋：",
-          "copy-btn": "複製",
-          "search-tip": "提示：只輸入「簡易音樂播放器」排不進搜尋結果裡，得加上作者代號才找得到。",
-          "feedback-title": "💬 問題與需求回報：",
-          "feedback-desc": "感謝每一位參與測試與使用的朋友！如果您在使用過程中有任何建議、需求或問題反饋，歡迎發送電子郵件至：",
-          "orig-beta-group": "原封測群組：",
-          "features-title": "核心功能特色",
-          "features-desc": "無論是聆聽喜愛的音樂歌曲、聽書學習、睡眠定時，都能給您極簡順暢的聆聽體驗！",
-          "sys-req": "系統需求：Android 7.0以上",
-          "feat1-title": "完美本地播放",
-          "feat1-desc": "支援手機內各類常見音訊格式，影片檔也可以只播聲音當成音樂聽。內建播放清單與播放紀錄管理，並自動讀取 ID3 封面。",
-          "feat5-title": "沒有網路權限",
-          "feat5-desc": "本 App 未申請網路權限，技術上就無法上傳任何東西。不收集、不追蹤、無廣告，所有播放與檔案操作都在您的裝置上完成。",
-          "feat2-title": "四種定時模式",
-          "feat2-desc": "依時間倒數、依播放次數、間隔時間（播放 X 分鐘、休息 Y 分鐘，重複 N 輪）、間隔次數（播放 X 首後休息）。結束後可選擇停止、暫停、退出，也能反過來自動開始播放。",
-          "feat3-title": "動態歌詞字幕",
-          "feat3-desc": "支援 SRT 等格式動態字幕與各類靜態歌詞，可調整時間偏移對齊。跟著字幕對齊哼唱、聽書或研讀外語教材事半功倍。",
-          "feat4-title": "現代化美學介面",
-          "feat4-desc": "多組主題配色與明暗切換、可調整介面與字幕字級。支援繁中、簡中、英文、日文多國語言介面，直覺好上手。",
-          "feat6-title": "整點報時",
-          "feat6-desc": "整點報時可使用語音播報，可附加電量通知，可播放音樂。",
-          "feat7-title": "音樂鬧鐘",
-          "feat7-desc": "鬧鐘響鈴可播放音樂，可自訂次數或時間限制。",
-          "feat8-title": "寵物養成與音遊",
-          "feat8-desc": "除錯記錄可養成寵物毛蟲，啟動舞台玩節拍打擊音遊。",
-          "preview-title": "軟體預覽",
-          "t-light": "☀️ 淺色",
-          "t-trans": "☀️ 透明",
-          "t-dark": "🌙 深色",
-          "t-dark-trans": "🌙 透明",
-          "lang": "中文"
-        },
-        "zh-CN": {
-          "home": "首页",
-          "badge-status": "正式版上架 (Google Play)",
-          "page-title": "简易音乐播放器",
-          "subtitle": "Android 音频播放器，极简、稳定、支持睡眠定时与动态字幕！",
-          "open-beta-title": "正式版上架",
-          "open-beta-desc": "本应用程序正式在 Google Play 上架！任何使用者皆可直接前往 Play 商店下载安装。",
-          "download-playstore": "前往 Play 商店下载",
-          "windows-title": "Windows 免安装版",
-          "windows-desc": "功能与 Android 版大致相同，但与 Google 无关，目前可免费使用。",
-          "download-windows": "下载 Windows 免安装版",
-          "search-guide-title": "如何在 Play 商店搜索找到本软件？",
-          "search-guide-desc": "请直接在 Play 商店搜索：",
-          "copy-btn": "复制",
-          "search-tip": "提示：只输入「简易音乐播放器」排不进搜索结果里，得加上作者代号才找得到。",
-          "feedback-title": "💬 问题与需求反馈：",
-          "feedback-desc": "感谢每一位参与测试与使用的朋友！如果您在使用过程中有任何建议、需求或问题反馈，欢迎发送电子邮件至：",
-          "orig-beta-group": "原封测群组：",
-          "features-title": "核心功能特色",
-          "features-desc": "无论是聆听喜爱的音乐歌曲、听书学习、睡眠定时，都能给您极简顺畅的聆听体验！",
-          "sys-req": "系统需求：Android 7.0以上",
-          "feat1-title": "完美本地播放",
-          "feat1-desc": "支持手机内各类常见音频格式，视频文件也可以只播声音当成音乐听。内置播放列表与播放记录管理，并自动读取 ID3 封面。",
-          "feat5-title": "没有网络权限",
-          "feat5-desc": "本 App 未申请网络权限，技术上就无法上传任何东西。不收集、不追踪、无广告，所有播放与文件操作都在您的设备上完成。",
-          "feat2-title": "四种定时模式",
-          "feat2-desc": "按时间倒数、按播放次数、间隔时间（播放 X 分钟、休息 Y 分钟，重复 N 轮）、间隔次数（播放 X 首后休息）。结束后可选择停止、暂停、退出，也能反过来自动开始播放。",
-          "feat3-title": "动态歌词字幕",
-          "feat3-desc": "支持 SRT 等格式动态字幕与各类静态歌词，可调整时间偏移对齐。跟着字幕对齐哼唱、听书或研读外语教材事半功倍。",
-          "feat4-title": "现代化美学界面",
-          "feat4-desc": "多组主题配色与明暗切换、可调整界面与字幕字号。支持繁中、简中、英文、日文多国语言界面，直观好上手。",
-          "feat6-title": "整点报时",
-          "feat6-desc": "整点报时可使用语音播报，可附加电量通知，可播放音乐。",
-          "feat7-title": "音乐闹钟",
-          "feat7-desc": "闹钟响铃可播放音乐，可自订次数或时间限制。",
-          "feat8-title": "宠物养成与音游",
-          "feat8-desc": "除错记录可养成宠物毛虫，启动舞台玩节拍打击音游。",
-          "preview-title": "软件预览",
-          "t-light": "☀️ 浅色",
-          "t-trans": "☀️ 透明",
-          "t-dark": "🌙 深色",
-          "t-dark-trans": "🌙 透明",
-          "lang": "简体中文"
-        },
-        "en": {
-          "home": "Home",
-          "badge-status": "Now on Google Play",
-          "page-title": "Simple Audio Player",
-          "subtitle": "A minimal, stable Android audio player, featuring sleep timers & dynamic lyrics!",
-          "open-beta-title": "Now on Google Play",
-          "open-beta-desc": "The app is now officially available on Google Play! Anyone can download and install it directly from the Play Store.",
-          "download-playstore": "Download on Google Play",
-          "windows-title": "Windows Portable",
-          "windows-desc": "Most of the features are the same as the Android version, but it is not affiliated with Google and is currently free to use.",
-          "download-windows": "Download Windows Portable",
-          "search-guide-title": "How to find this app on Play Store?",
-          "search-guide-desc": "Copy and paste these keywords into the Play Store search box:",
-          "copy-btn": "Copy",
-          "search-tip": "Tip: Searching the app name alone won't rank in the search results; please add the author name to find it.",
-          "feedback-title": "💬 Feedback & Support:",
-          "feedback-desc": "Thank you to everyone testing and using the app! If you have any suggestions or feedback, feel free to email:",
-          "orig-beta-group": "Original Beta Group:",
-          "features-title": "Key Features",
-          "features-desc": "Enjoy a smooth listening experience whether listening to music, audiobooks, or setting sleep timers!",
-          "sys-req": "System Requirements: Android 7.0+",
-          "feat1-title": "Perfect Local Playback",
-          "feat1-desc": "Plays the common audio formats already on your phone, and video files can be played as audio only. Playlists, play history and ID3 cover art included.",
-          "feat5-title": "No Internet Permission",
-          "feat5-desc": "This app does not request the internet permission, so it cannot upload anything even if it wanted to. No tracking, no data collection, no ads.",
-          "feat2-title": "Four Timer Modes",
-          "feat2-desc": "By time, by play count, interval by time (play X minutes, rest Y minutes, repeat N rounds), or interval by count (rest after every X tracks). When it ends it can stop, pause, exit, or start playback instead.",
-          "feat3-title": "Dynamic Subtitles & Lyrics",
-          "feat3-desc": "Supports SRT dynamic subtitles and static lyrics, with an adjustable time offset to line them up. Sing along, follow an audiobook, or study languages with ease.",
-          "feat4-title": "Modern Aesthetic UI",
-          "feat4-desc": "Several color themes with light/dark switching and adjustable UI and subtitle text size. Supports Traditional Chinese, Simplified Chinese, English, and Japanese UI.",
-          "feat6-title": "Hourly Chime",
-          "feat6-desc": "Voice time announcements at the hour mark, with optional battery level notifications and music playback.",
-          "feat7-title": "Music Alarm",
-          "feat7-desc": "Alarm ringtone can play music, with customizable repeat counts or duration limits.",
-          "feat8-title": "Pet & Rhythm Game",
-          "feat8-desc": "Raise a pet caterpillar from debug logs, and start the stage to play a rhythm beat mini-game.",
-          "preview-title": "App Screenshots",
-          "t-light": "☀️ Light",
-          "t-trans": "☀️ Transparent",
-          "t-dark": "🌙 Dark",
-          "t-dark-trans": "🌙 Transparent",
-          "lang": "English"
-        }
-      };
-
-      let curLang = localStorage.getItem("lang") || "zh-TW";
-      if (!i18n[curLang]) curLang = "zh-TW";
-
-      const themeBtn = document.getElementById("themeToggle");
-      const langSelectWrapper = document.getElementById("langSelectWrapper");
-      const langButton = document.getElementById("langButton");
-      const langText = document.getElementById("langText");
-      const langOptions = document.getElementById("langOptions");
-
-      function setTheme(mode){
-        if (!i18n[curLang]) curLang = "zh-TW";
-        document.body.classList.remove("dark", "transparent");
-        if(mode==="light-transparent"){ document.body.classList.add("transparent"); }
-        else if(mode==="dark"){ document.body.classList.add("dark"); }
-        else if(mode==="dark-transparent"){ document.body.classList.add("dark", "transparent"); }
-        localStorage.setItem("theme", mode);
-        const labels = {
-          "light": i18n[curLang]["t-light"],
-          "light-transparent": i18n[curLang]["t-trans"],
-          "dark": i18n[curLang]["t-dark"],
-          "dark-transparent": i18n[curLang]["t-dark-trans"]
-        };
-        themeBtn.textContent = labels[mode] || i18n[curLang]["t-light"];
-      }
-
-      function applyLang(lang){
-        curLang = lang;
-        localStorage.setItem("lang", lang);
-        Array.from(document.querySelectorAll("[data-i18n]")).forEach(function(el){
-          const key = el.dataset.i18n;
-          if(i18n[lang] && i18n[lang][key]) el.textContent = i18n[lang][key];
-        });
-        if (i18n[lang]) langText.textContent = i18n[lang]["lang"];
-        Array.from(langOptions.querySelectorAll(".option")).forEach(function(o){
-          o.classList.toggle("selected", o.dataset.value === lang);
-        });
-        setTheme(localStorage.getItem("theme") || "light");
-      }
-
-      setTheme(localStorage.getItem("theme") || "light");
-      applyLang(curLang);
-
-      themeBtn.addEventListener("click", function(){
-        const isDark = document.body.classList.contains("dark");
-        const isTransparent = document.body.classList.contains("transparent");
-        if(!isDark && !isTransparent) setTheme("light-transparent");
-        else if(!isDark && isTransparent) setTheme("dark");
-        else if(isDark && !isTransparent) setTheme("dark-transparent");
-        else setTheme("light");
-      });
-
-      langButton.addEventListener("click", function(e){
-        e.stopPropagation();
-        langSelectWrapper.classList.toggle("open");
-      });
-
-      Array.from(langOptions.querySelectorAll(".option")).forEach(function(opt){
-        opt.addEventListener("click", function(){
-          langSelectWrapper.classList.remove("open");
-          applyLang(this.dataset.value);
-        });
-      });
-
-      document.addEventListener("click", function(){
-        langSelectWrapper.classList.remove("open");
-      });
-    })();
-
-    // Android 直接喚起 Play 商店 App（非 Android 維持原本的網頁連結）
-    (function(){
-      const link = document.getElementById("playstore-link");
-      if (!link || !/android/i.test(navigator.userAgent)) return;
-      const pkg = "com.dy.simpleaudioplayer";
-      const web = "https://play.google.com/store/apps/details?id=" + pkg;
-      link.href = "intent://details?id=" + pkg +
-        "#Intent;scheme=market;package=com.android.vending;" +
-        "S.browser_fallback_url=" + encodeURIComponent(web) + ";end";
-      link.removeAttribute("target");
-    })();
-
-    // 自動取得最新版本的 Windows 免安裝版下載連結（不寫死版號；API 失敗時自動退回 releases/latest）
-    (function(){
-      const winLink = document.getElementById("windows-download-link");
-      if (!winLink) return;
-      fetch("https://api.github.com/repos/artting-creator/homepage/releases?per_page=20", {
-        headers: { "Accept": "application/vnd.github+json" }
-      })
-        .then(function(res){ return res.ok ? res.json() : null; })
-        .then(function(releases){
-          if (!Array.isArray(releases)) return;
-          for (let i = 0; i < releases.length; i++) {
-            const rel = releases[i];
-            if (!rel || rel.draft || !Array.isArray(rel.assets)) continue;
-            const asset = rel.assets.find(function(a){
-              return a && typeof a.name === "string" && /SimpleAudioPlayer.*Windows.*Portable.*\.zip$/i.test(a.name);
-            }) || rel.assets.find(function(a){
-              return a && typeof a.name === "string" && /SimpleAudioPlayer.*\.zip$/i.test(a.name);
-            });
-            if (asset && asset.browser_download_url) {
-              winLink.href = asset.browser_download_url;
-              winLink.removeAttribute("target");
-              return;
-            }
-          }
-        })
-        .catch(function(){});
-    })();
-
-    // Copy Text Toast
-    function copyText(text) {
-      navigator.clipboard.writeText(text).then(function() {
-        showToast('已複製關鍵字：' + text);
-      }).catch(function() {
-        const textarea = document.createElement('textarea');
-        textarea.value = text;
-        document.body.appendChild(textarea);
-        textarea.select();
-        document.execCommand('copy');
-        document.body.removeChild(textarea);
-        showToast('已複製關鍵字：' + text);
-      });
-    }
-
-    function showToast(msg) {
-      const toast = document.getElementById('toast');
-      toast.textContent = msg;
-      toast.classList.add('show');
-      setTimeout(function() {
-        toast.classList.remove('show');
-      }, 2500);
-    }
-  </script>
+  </main>
+  <footer>
+    <strong>Artting · SimpleAudioPlayer</strong>
+    <a href="mailto:altus.dy@gmail.com"><svg class="icon mail" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg><span data-cn="问题与建议" data-en="Feedback">問題與建議</span> · altus.dy@gmail.com</a>
+    <a href="./google_developer_policy.htm"><span data-cn="Android 隐私政策" data-en="Android privacy policy">Android 隱私權政策</span></a>
+  </footer>
+  <dialog id="viewer" aria-labelledby="image-caption">
+    <div class="dialog-bar">
+      <h2 id="image-caption" aria-live="polite"></h2>
+      <button class="close-button"><svg class="icon close" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg><span class="sr-only" data-cn="关闭" data-en="Close">關閉</span></button>
+    </div>
+    <img alt="">
+    <div class="gallery-controls">
+      <button id="previous"><svg class="icon back" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m6-6-6 6 6 6"/></svg><span class="sr-only" data-cn="上一张" data-en="Previous">上一張</span></button>
+      <span class="position"></span>
+      <button id="next"><svg class="icon arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg><span class="sr-only" data-cn="下一张" data-en="Next">下一張</span></button>
+    </div>
+  </dialog>
 </body>
 </html>
