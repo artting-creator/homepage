@@ -80,7 +80,8 @@
 }
 .downloads svg { width: 28px; flex: none; }
 .downloads small { display: block; font-size: .825rem; }
-#windows-download-link { background: #1d54cb; }
+#windows-download-link { background: #1d54cb; overflow-wrap: anywhere; }
+#release-info { font-variant-numeric: tabular-nums; }
 .search-guide { margin-top: 12px; max-width: 490px; }
 .search-guide summary, .keyword button {
   display: inline-flex;

@@ -69,7 +69,10 @@ const messages = {
   "fileError": ["無法讀取文字檔，請確認檔案格式。","无法读取文本文件，请确认文件格式。","Unable to read the file. Check its format."],
   "fileEmpty": ["檔案沒有文字","文件没有文字","The file is empty"],
   "encoding": ["選擇文字編碼","选择文本编码","Choose the text encoding"],
-  "encodingHint": ["這個檔案無法以 UTF-8 讀取，請選擇原始編碼。","此文件无法以 UTF-8 读取，请选择原始编码。","This file is not valid UTF-8. Choose its original encoding."],
+  "importEncoding": ["匯入編碼","导入编码","Import encoding"],
+  "detect": ["自動判斷","自动检测","Auto-detect"],
+  "loading": ["轉換程式載入中，請稍後再試。","转换程序加载中，请稍后再试。","Converter is loading. Try again shortly."],
+  "encodingHint": ["無法使用目前的編碼讀取檔案，請選擇原始編碼。","无法使用当前编码读取文件，请选择原始编码。","Unable to read this file with the current encoding. Choose its original encoding."],
   "cancel": ["取消","取消","Cancel"],
 };
 
@@ -124,6 +127,19 @@ function renderDirection() {
   label.textContent = t(label.dataset.text);
   byId('toggleConvertBtn').title = label.textContent + '  (Ctrl + Enter)';
 }
+const encodings = [...settings.querySelectorAll('[name=encoding]')];
+const importEncoding = () => encodings.find(radio => radio.checked);
+function renderImportLabel() {
+  const choice = importEncoding();
+  setLabel(byId('importBtn'), t('import') + ' · ' + choice.parentElement.textContent.trim());
+}
+for (const radio of encodings) {
+  if (radio.value === read('importEncoding')) radio.checked = true;
+  radio.onchange = () => {
+    save('importEncoding', radio.value);
+    renderImportLabel();
+  };
+}
 function renderPreferences() {
   document.documentElement.lang = selected.language;
   themeSwitch.render();
@@ -144,6 +160,7 @@ function renderPreferences() {
     }
   }
   renderDirection();
+  renderImportLabel();
   updateCount(input);
   updateCount(output);
 }
@@ -252,6 +269,11 @@ bindSettings(byId('functionSettings'), 'buttonFunctionSettings', byId('resetFunc
 setScale(scale);
 updateDirection();
 renderPreferences();
+themeSwitch.onRestore(lang => {
+  selected.language = languages.includes(lang) ? lang : languages[0];
+  renderPreferences();
+  placeSettings();
+});
 
 function flash(area) {
   if (!byId('flashHighlight').checked) return;
@@ -260,55 +282,73 @@ function flash(area) {
   area.classList.add('flash');
 }
 
+// Keep a short, in-memory history of button and drop actions. A swap is one action.
 const undoButtons = new Map([[input, byId('undoInput')], [output, byId('undoOutput')]]);
-const cleared = new Map();
-function changed(area) {
-  cleared.delete(area);
-  undoButtons.get(area).hidden = true;
-  updateCount(area);
+let historyEntries = [];
+function lastEdit(area) {
+  const entry = historyEntries.findLast(batch => batch.some(item => item.area === area));
+  // Undo a swap only when neither side has been changed since.
+  if (entry?.length === 2 && entry !== historyEntries.at(-1)) return;
+  return entry;
+}
+function updateUndoButtons() {
+  for (const [area, button] of undoButtons) button.hidden = !lastEdit(area);
+}
+function applyEdit(changes) {
+  if (changes.every(([area, value]) => area.value === value)) return;
+  historyEntries.push(changes.map(([area]) => ({
+    area, value: area.value, start: area.selectionStart, end: area.selectionEnd,
+    direction: area.selectionDirection, scroll: area.scrollTop
+  })));
+  if (historyEntries.length > 10) historyEntries.shift();
+  for (const [area, value] of changes) {
+    area.value = value;
+    updateCount(area);
+    flash(area);
+  }
+  updateUndoButtons();
 }
 function write(area, text, appendKey) {
   if (appendKey && byId(appendKey).checked && area.value) {
     const separator = byId(appendKey + 'NoNewline').checked ? '' : '\n';
-    area.value += separator + text;
-  } else {
-    area.value = text;
+    text = area.value + separator + text;
   }
-  changed(area);
-  flash(area);
+  applyEdit([[area, text]]);
 }
 function clearArea(area) {
   if (!area.value) return;
-  cleared.set(area, area.value);
-  area.value = '';
-  undoButtons.get(area).hidden = false;
-  updateCount(area);
-  flash(area);
+  write(area, '');
   notify('cleared');
 }
 function restore(area) {
-  if (!cleared.has(area)) return;
-  write(area, cleared.get(area));
-  area.focus();
+  const entry = lastEdit(area);
+  if (!entry) return;
+  historyEntries.splice(historyEntries.indexOf(entry), 1);
+  area.focus({preventScroll: true});
+  for (const item of entry) {
+    item.area.value = item.value;
+    item.area.setSelectionRange(item.start, item.end, item.direction);
+    item.area.scrollTop = item.scroll;
+    updateCount(item.area);
+    flash(item.area);
+  }
+  updateUndoButtons();
   notify('restored');
 }
 for (const [area, undo] of undoButtons) {
   undo.onclick = () => restore(area);
-  area.oninput = () => changed(area);
-  area.addEventListener('keydown', event => {
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z' &&
-        !event.shiftKey && cleared.has(area)) {
-      event.preventDefault();
-      restore(area);
-    }
-  });
+  area.oninput = () => {
+    // Native editing owns Ctrl+Z from here. Discard dependent swaps and older states.
+    const swap = historyEntries.findLastIndex(batch => batch.length === 2);
+    historyEntries = historyEntries.slice(swap + 1).filter(batch => batch[0].area !== area);
+    updateUndoButtons();
+    updateCount(area);
+  };
 }
 byId('clearInputBtn').onclick = () => clearArea(input);
 byId('clearOutputBtn').onclick = () => clearArea(output);
 byId('swapBtn').onclick = () => {
-  const original = input.value;
-  write(input, output.value);
-  write(output, original);
+  applyEdit([[input, output.value], [output, input.value]]);
   notify('swapped');
 };
 for (const button of document.querySelectorAll('button[data-for]')) {
@@ -317,8 +357,12 @@ for (const button of document.querySelectorAll('button[data-for]')) {
   button.onmouseleave = () => area.classList.remove('highlight');
 }
 
+// The lightweight UI runs before the deferred conversion libraries.
+let loadingLibraries = true;
+document.addEventListener('DOMContentLoaded', () => loadingLibraries = false);
 function convert() {
   if (!input.value.trim()) return notify('empty', true);
+  if (!window.OpenCC) return notify(loadingLibraries ? 'loading' : 'failed', true);
   const simplify = nextDirection === 't2s';
   const from = simplify ? (selected.variant === 'twp' ? 'twp' : 't') : 'cn';
   const to = simplify ? 'cn' : selected.variant;
@@ -335,11 +379,29 @@ function convert() {
   }
 }
 byId('toggleConvertBtn').onclick = convert;
+
+// Ctrl+Enter can replace the output while keyboard focus stays in the input.
+let undoConversion = false;
+for (const type of ['pointerdown', 'focusin', 'input']) {
+  document.addEventListener(type, () => undoConversion = false);
+}
 document.addEventListener('keydown', event => {
+  const justConverted = undoConversion;
+  if (!['Control', 'Meta'].includes(event.key)) undoConversion = false;
   if (event.isComposing || event.repeat || document.querySelector('[aria-expanded="true"]') || byId('fileEncoding').open) return;
-  if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+  if (!event.ctrlKey && !event.metaKey) return;
+  if (!event.shiftKey && !event.altKey && event.key.toLowerCase() === 'z') {
+    const area = !justConverted && undoButtons.has(event.target)
+      ? event.target : historyEntries.at(-1)?.[0].area;
+    if (area && lastEdit(area)) {
+      event.preventDefault();
+      restore(area);
+    }
+  } else if (event.key === 'Enter') {
     event.preventDefault();
+    const previous = historyEntries.at(-1);
     convert();
+    undoConversion = historyEntries.at(-1) !== previous;
   }
 });
 
@@ -407,6 +469,7 @@ function canEncodeInBig5(char) {
 function repair(wrongEncoding, originalEncoding) {
   const text = input.value;
   if (!text.trim()) return notify('empty', true);
+  if (typeof iconv === 'undefined') return notify(loadingLibraries ? 'loading' : 'failed', true);
   const transcode = part => iconv.decode(iconv.encode(part, wrongEncoding), originalEncoding);
   try {
     let result = '';
@@ -468,30 +531,42 @@ byId('pasteBtn').onclick = async () => {
 
 const fileInput = byId('fileInput');
 const encodingDialog = byId('fileEncoding');
+function detectEncoding(bytes) {
+  if (bytes[0] === 255 && bytes[1] === 254) return 'utf-16le';
+  if (bytes[0] === 254 && bytes[1] === 255) return 'utf-16be';
+  return 'utf-8';
+}
+function chooseEncoding() {
+  encodingDialog.returnValue = '';
+  return new Promise(resolve => {
+    encodingDialog.addEventListener('close', () => resolve(encodingDialog.returnValue), {once: true});
+    encodingDialog.showModal();
+  });
+}
+let importing = false;
 async function importFile(file) {
-  if (!file || encodingDialog.open) return;
+  if (!file || importing) return;
+  importing = true;
   try {
     const bytes = new Uint8Array(await file.arrayBuffer());
-    const encoding = bytes[0] === 255 && bytes[1] === 254 ? 'utf-16le' :
-      bytes[0] === 254 && bytes[1] === 255 ? 'utf-16be' : 'utf-8';
+    const choice = importEncoding().value;
+    let encoding = choice === 'detect' ? detectEncoding(bytes) : choice;
     let text;
     try {
       text = new TextDecoder(encoding, {fatal: true}).decode(bytes);
     } catch {
-      encodingDialog.returnValue = '';
-      const selection = new Promise(resolve => {
-        encodingDialog.addEventListener('close', () => resolve(encodingDialog.returnValue), {once: true});
-      });
-      encodingDialog.showModal();
-      const legacyEncoding = await selection;
-      if (!legacyEncoding) return;
-      text = iconv.decode(bytes, legacyEncoding);
+      encoding = await chooseEncoding();
+      if (!encoding) return;
+      text = new TextDecoder(encoding, {fatal: true}).decode(bytes);
     }
     if (!text) return notify('fileEmpty', true);
     pasteText(text);
     notify('imported');
+    statusBox.textContent += ' · ' + encoding.toUpperCase();
   } catch {
     notify('fileError', true);
+  } finally {
+    importing = false;
   }
 }
 byId('importBtn').onclick = () => fileInput.click();

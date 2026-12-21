@@ -96,7 +96,21 @@ const themeSwitch = (() => {
     menu.append(option);
   }
   let index = 0;
-  try { index = Math.max(0, modes.indexOf(localStorage.getItem('theme'))); } catch {}
+  function readTheme() {
+    try { index = Math.max(0, modes.indexOf(localStorage.getItem('theme'))); } catch {}
+  }
+  readTheme();
+
+  // A cached page keeps its DOM, including edits, but its preferences may be stale.
+  function onRestore(updateLanguage) {
+    window.addEventListener('pageshow', event => {
+      if (!event.persisted) return;
+      readTheme();
+      let language;
+      try { language = localStorage.getItem('lang'); } catch { language = document.documentElement.lang; }
+      updateLanguage(language);
+    });
+  }
 
   function render() {
     const names = labels[document.documentElement.lang] || labels['zh-TW'];
@@ -125,5 +139,5 @@ const themeSwitch = (() => {
   });
   bindChoiceMenu(group, value => apply(modes.indexOf(value)));
   render();
-  return {render};
+  return {render, onRestore};
 })();

@@ -14,18 +14,16 @@ function setLanguage(value) {
   themeSwitch.render();
   for (const entry of translations) entry.element.textContent = entry[lang];
   language.title = language.querySelector('.sr-only').textContent + ' · ' + active.textContent;
-  document.querySelectorAll('img[aria-labelledby]').forEach(image => {
-    image.alt = document.getElementById(image.getAttribute('aria-labelledby')).textContent;
-  });
+  language.dispatchEvent(new Event('change'));
 }
 
 let savedLanguage;
 try { savedLanguage = localStorage.getItem('lang'); } catch {}
 setLanguage(savedLanguage);
+themeSwitch.onRestore(setLanguage);
 bindChoiceMenu(language.closest('.picker'), lang => {
   setLanguage(lang);
   try { localStorage.setItem('lang', lang); } catch {}
-  language.dispatchEvent(new Event('change'));
 });
 
 document.querySelectorAll('dialog').forEach(dialog => {

@@ -22,15 +22,23 @@
       if (!Array.isArray(releases)) return;
       for (let i = 0; i < releases.length; i++) {
         const rel = releases[i];
-        if (!rel || rel.draft || !Array.isArray(rel.assets)) continue;
+        if (!rel || rel.draft || rel.prerelease || !Array.isArray(rel.assets)) continue;
         const asset = rel.assets.find(function(a){
           return a && typeof a.name === "string" && /SimpleAudioPlayer.*Windows.*Portable.*\.zip$/i.test(a.name);
-        }) || rel.assets.find(function(a){
-          return a && typeof a.name === "string" && /SimpleAudioPlayer.*\.zip$/i.test(a.name);
         });
         if (asset && asset.browser_download_url) {
           winLink.href = asset.browser_download_url;
           winLink.removeAttribute("target");
+          const details = [];
+          if (rel.tag_name) details.push(rel.tag_name);
+          if (Number.isFinite(asset.size) && asset.size > 0) {
+            details.push((asset.size / 1048576).toFixed(1) + ' MB');
+          }
+          if (details.length) {
+            const info = winLink.querySelector('#release-info');
+            info.previousElementSibling.hidden = true;
+            info.textContent = ['ZIP', ...details].join(' · ');
+          }
           return;
         }
       }
@@ -46,7 +54,7 @@ function showImage(index) {
   current = (index + gallery.length) % gallery.length;
   const source = gallery[current].querySelector('img');
   viewer.querySelector('img').src = source.src;
-  viewer.querySelector('h2').textContent = source.alt;
+  viewer.querySelector('h2').textContent = gallery[current].querySelector('span').textContent;
   viewer.querySelector('.position').textContent = (current + 1) + ' / ' + gallery.length;
   if (!viewer.open) viewer.showModal();
 }
@@ -62,8 +70,30 @@ viewer.addEventListener('keydown', event => {
   if (event.key === 'ArrowRight') showImage(current + 1);
 });
 
+// Leave vertical scrolling and multi-touch zoom to the browser.
+const preview = viewer.querySelector('img');
+let swipeStart;
+preview.addEventListener('touchstart', event => {
+  swipeStart = event.touches.length === 1 ? event.touches[0] : null;
+}, {passive: true});
+preview.addEventListener('touchcancel', () => swipeStart = null);
+preview.addEventListener('touchend', event => {
+  const start = swipeStart;
+  swipeStart = null;
+  if (!start || event.touches.length || window.visualViewport?.scale > 1) return;
+  const end = event.changedTouches[0];
+  const dx = end.clientX - start.clientX;
+  const dy = end.clientY - start.clientY;
+  if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    showImage(current + (dx < 0 ? 1 : -1));
+  }
+}, {passive: true});
+
 const feedback = document.querySelector('.search-guide [role="status"]');
-document.querySelector('#language').addEventListener('change', () => feedback.textContent = '');
+document.querySelector('#language').addEventListener('change', () => {
+  feedback.textContent = '';
+  if (viewer.open) showImage(current);
+});
 document.querySelectorAll('.keyword button').forEach(button => {
   button.addEventListener('click', async () => {
     const phrase = button.previousElementSibling;
