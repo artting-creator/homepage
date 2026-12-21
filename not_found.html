@@ -3,51 +3,62 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>404 | 找不到頁面</title>
-  <link rel="stylesheet" href="/style.css?v=ce7858d691e96b3b">
-  <style>
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 20px;
-      color: var(--nf-text);
-      font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
-      background-image:
-        linear-gradient(150deg, rgba(15, 23, 42, 0.45), rgba(30, 41, 59, 0.3)),
-        url("/bg-404.webp");
-      background-size: cover;
-      background-position: center;
-      background-attachment: fixed;
-    }
-  </style>
+  <title data-cn="404 · 找不到页面 | Artting 小工具站" data-en="404 · Page not found | Artting Tools">404 · 找不到頁面 | Artting 小工具站</title>
+  <link rel="stylesheet" href="/style.css?v=3a10e48021e48fed">
 </head>
-<body>
+<body class="not-found">
   <main class="nf-card">
+    <div class="brand">
+      <svg width="32" height="32" viewBox="0 0 40 40" aria-hidden="true">
+        <rect width="40" height="40" rx="12" fill="#215bea"/>
+        <path d="M6 31 17 9q3-5 6 0l11 22h-7l-7-15-7 15Z" fill="white"/>
+        <path d="m17 31 5-10 5 10Z" fill="#74efeb"/>
+      </svg>
+      <span data-cn="Artting 小工具站" data-en="Artting Tools">Artting 小工具站</span>
+    </div>
     <p class="nf-code">404</p>
-    <h1 class="nf-title">找不到這個頁面</h1>
-    <p class="nf-text">你要找的內容可能已搬移、改名，或目前不存在。</p>
+    <h1 class="nf-title" data-cn="找不到这个页面" data-en="Page not found">找不到這個頁面</h1>
+    <p class="nf-text" data-cn="网页可能已移动、改名或不存在。" data-en="This page may have moved, changed its name, or been removed.">網頁可能已移動、改名或不存在。</p>
     <div class="nf-actions">
-      <a class="nf-btn" href="/index.html">回到首頁</a>
-      <a class="nf-btn ghost" onclick="returnToPrevious(); return false;">關閉並返回</a>
+      <a class="nf-btn" href="/index.html">
+        <svg class="icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10H15v-7H9v7H3Z"/></svg>
+        <span data-cn="回到首页" data-en="Home">回到首頁</span>
+      </a>
+      <button class="nf-btn ghost" type="button" hidden>
+        <svg class="icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+        <span data-cn="返回上一页" data-en="Go back">返回上一頁</span>
+      </button>
     </div>
   </main>
 
-<script>
-function returnToPrevious() {
-    if (window.opener && !window.opener.closed) {
-        // 情況1：由其他頁面開啟 → 關閉自己
-        window.close();
-    } else if (document.referrer) {
-        // 情況2：有來源頁面（例如普通超連結點過來）→ 回上一頁
-        history.back();
-    } else {
-        // 情況3：直接輸入網址或書籤開啟 → 給提示
-        alert('無法自動返回，請手動關閉此分頁。');
-    }
-}
-</script>
+  <script>
+    const backButton = document.querySelector('.nf-actions button');
+    backButton.addEventListener('click', () => history.back());
+    const labels = Array.from(document.querySelectorAll('[data-en]'), element => ({
+      element, 'zh-TW': element.textContent, 'zh-CN': element.dataset.cn, en: element.dataset.en
+    }));
 
+    function renderPage() {
+      // A new tab can have a referrer without having a previous history entry.
+      const canGoBack = window.navigation?.canGoBack ?? (history.length > 1 && !!document.referrer);
+      backButton.hidden = !canGoBack;
+
+      let lang = 'zh-TW';
+      let theme = 'light';
+      try {
+        const savedLang = localStorage.getItem('lang');
+        const savedTheme = localStorage.getItem('theme');
+        if (['zh-CN', 'en'].includes(savedLang)) lang = savedLang;
+        if (['light-transparent', 'dark', 'dark-transparent'].includes(savedTheme)) theme = savedTheme;
+      } catch { /* Keep the default page when storage is unavailable. */ }
+      document.documentElement.lang = lang;
+      document.documentElement.dataset.theme = theme;
+      for (const label of labels) label.element.textContent = label[lang];
+    }
+    renderPage();
+    window.addEventListener('pageshow', event => {
+      if (event.persisted) renderPage();
+    });
+  </script>
 </body>
 </html>
