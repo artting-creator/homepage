@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+
+# Enable in this clone with: git config --local core.hooksPath .githooks
+if command -v py >/dev/null 2>&1; then
+    exec py -3 update_asset_versions.py --staged
+elif command -v python3 >/dev/null 2>&1; then
+    exec python3 update_asset_versions.py --staged
+else
+    exec python update_asset_versions.py --staged
+fi

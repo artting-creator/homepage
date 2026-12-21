@@ -1,4 +1,6 @@
 .git
+.githooks
+update_asset_versions.py
 .gitattributes
 .assetsignore
 wrangler.jsonc

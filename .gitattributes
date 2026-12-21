@@ -1,5 +1,6 @@
 # 換行規則由此檔決定，不依賴各機器的 core.autocrlf
 * text=auto eol=lf
+.githooks/* text eol=lf
 
 # Windows 批次檔必須是 CRLF
 *.bat text eol=crlf
