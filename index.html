@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title data-cn="Artting 小工具站" data-en="Artting Tools">Artting 小工具站</title>
   <link rel="stylesheet" href="./style.css">
+  <script src="./theme.js" defer></script>
   <script src="./site.js" defer></script>
   <script src="./index.js" defer></script>
 </head>
@@ -19,27 +20,28 @@
       <span data-cn="Artting 小工具站" data-en="Artting Tools">Artting 小工具站</span>
     </div>
     <div class="preferences">
-      <label class="control">
-        <span class="sr-only" data-cn="语言" data-en="Language">語言</span>
-        <svg class="icon globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
-        <select id="language">
-          <option value="zh-TW" lang="zh-TW">繁體中文</option>
-          <option value="zh-CN" lang="zh-CN">简体中文</option>
-          <option value="en" lang="en">English</option>
-        </select><svg class="icon down" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-      </label>
-      <label class="control">
-        <span class="sr-only" data-cn="主题" data-en="Theme">主題</span>
-        <svg class="icon sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
-        <svg class="icon moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg>
-        <select id="theme">
-          <option value="light" data-cn="浅色" data-en="Light">淺色</option>
-          <option value="light-transparent" data-cn="浅色透明" data-en="Light glass">淺色透明</option>
-          <option value="dark" data-cn="深色" data-en="Dark">深色</option>
-          <option value="dark-transparent" data-cn="深色透明" data-en="Dark glass">深色透明</option>
-        </select><svg class="icon down" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-      </label>
+      <div class="picker">
+        <button id="language" class="control" aria-haspopup="menu" aria-expanded="false" aria-controls="langOptions">
+          <span class="sr-only" data-cn="语言" data-en="Language">語言</span>
+          <svg class="icon globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
+          <span class="choice">繁體中文</span>
+          <svg class="icon down" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div id="langOptions" role="menu" aria-labelledby="language" hidden>
+          <button role="menuitemradio" tabindex="-1" data-value="zh-TW" lang="zh-TW">繁體中文</button>
+          <button role="menuitemradio" tabindex="-1" data-value="zh-CN" lang="zh-CN">简体中文</button>
+          <button role="menuitemradio" tabindex="-1" data-value="en" lang="en">English</button>
+        </div>
+      </div>
+      <div class="theme-switch"></div>
     </div>
+    <button class="files" aria-haspopup="dialog" aria-controls="file-panel">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>
+        <path d="M3 10h18"/>
+      </svg>
+      <span data-cn="其它文件" data-en="Other files">其它檔案</span>
+    </button>
   </header>
   <main>
     <h1 data-cn="选择你想使用的工具" data-en="Choose a tool">選擇你想使用的工具</h1>
@@ -76,17 +78,6 @@
         <span data-cn="分享想法与使用建议" data-en="Share ideas and feedback">分享想法與使用建議</span>
         <svg class="icon arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
       </a>
-      <button class="tool glass files" aria-haspopup="dialog" aria-controls="file-panel">
-        <svg class="illustration" viewBox="0 0 64 64" aria-hidden="true">
-          <path d="M4 16q0-7 7-7h13l7 7h21q7 0 7 7v22q0 8-8 8H12q-8 0-8-8Z" fill="currentColor"/>
-          <rect x="11" y="21" width="41" height="22" rx="4" fill="white"/>
-          <path d="M3 32q-1-6 6-6h46q7 0 6 6l-3 17q-1 6-8 6H14q-7 0-8-6Z" fill="var(--shine)"/>
-          <path d="M32 33v14m-6-6 6 6 6-6" stroke="white"/>
-        </svg>
-        <strong data-cn="其它文件" data-en="Other files">其它檔案</strong>
-        <span data-cn="下载实用工具与脚本" data-en="Download utilities and scripts">下載實用工具與腳本</span>
-        <svg class="icon arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
-      </button>
     </div>
   </main>
   <dialog id="file-panel" aria-labelledby="files-title">

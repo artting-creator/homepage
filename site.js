@@ -1,37 +1,32 @@
 // Both pages share the existing language and theme preferences.
 const language = document.querySelector('#language');
-const theme = document.querySelector('#theme');
+const languageOptions = [...document.querySelectorAll('#langOptions [data-value]')];
 const translations = Array.from(document.querySelectorAll('[data-en]'), element => ({
   element, 'zh-TW': element.textContent, 'zh-CN': element.dataset.cn, en: element.dataset.en
 }));
 
-function setLanguage() {
-  document.documentElement.lang = language.value;
-  for (const entry of translations) entry.element.textContent = entry[language.value];
+function setLanguage(value) {
+  const active = languageOptions.find(option => option.dataset.value === value) || languageOptions[0];
+  const lang = active.dataset.value;
+  document.documentElement.lang = lang;
+  language.querySelector('.choice').textContent = active.textContent;
+  for (const option of languageOptions) option.setAttribute('aria-checked', String(option === active));
+  themeSwitch.render();
+  for (const entry of translations) entry.element.textContent = entry[lang];
+  language.title = language.querySelector('.sr-only').textContent + ' · ' + active.textContent;
   document.querySelectorAll('img[aria-labelledby]').forEach(image => {
     image.alt = document.getElementById(image.getAttribute('aria-labelledby')).textContent;
   });
 }
 
-function setTheme() {
-  document.documentElement.dataset.theme = theme.value;
-}
-
-function bindPreference(select, key, apply) {
-  // Local files and private browsing can have storage disabled.
-  try {
-    const saved = localStorage.getItem(key);
-    if (Array.from(select.options).some(option => option.value === saved)) select.value = saved;
-  } catch {}
-  apply();
-  select.addEventListener('change', () => {
-    apply();
-    try { localStorage.setItem(key, select.value); } catch {}
-  });
-}
-
-bindPreference(language, 'lang', setLanguage);
-bindPreference(theme, 'theme', setTheme);
+let savedLanguage;
+try { savedLanguage = localStorage.getItem('lang'); } catch {}
+setLanguage(savedLanguage);
+bindChoiceMenu(language.closest('.picker'), lang => {
+  setLanguage(lang);
+  try { localStorage.setItem('lang', lang); } catch {}
+  language.dispatchEvent(new Event('change'));
+});
 
 document.querySelectorAll('dialog').forEach(dialog => {
   dialog.querySelector('.close-button').addEventListener('click', () => dialog.close());
