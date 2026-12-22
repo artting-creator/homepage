@@ -1,0 +1,1313 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-text="title">繁簡轉換工具</title>
+  <style>
+    /* Shared rules from style.css (converter subset) */
+    :root {
+      --ink: #10274a;
+      --muted: #354e6b;
+      --accent: #154fbd;
+      --line: #24497330;
+      --glass: #ffffffc9;
+      --edge: #ffffffeb;
+      --overlay: #f5f9ff;
+      --shadow: 0 12px 34px #193c8021, 0 2px 5px #193c8008;
+      --sky: linear-gradient(155deg, #eff6ffbf, #edf6ff5e);
+    }
+    :root[data-theme^="dark"] {
+      color-scheme: dark;
+      --ink: #f5f9ff;
+      --muted: #ceddf3;
+      --accent: #9bceff;
+      --line: #b9d7ff40;
+      --glass: #142740eb;
+      --edge: #c4dfff42;
+      --overlay: #11223a;
+      --shadow: 0 12px 34px #030c2040;
+      --sky: linear-gradient(150deg, #061429cf, #06142acc);
+    }
+    :root[data-theme="light-transparent"] {
+      --glass: #ffffff69;
+      --menu-surface: rgb(255 255 255 / .18);
+      --menu-filter: blur(9px) brightness(1.12);
+      --menu-accent: #103d8a;
+    }
+    :root[data-theme="dark-transparent"] {
+      --glass: #0b193555;
+      --menu-surface: rgb(35 39 47 / .18);
+      --menu-filter: blur(9px) brightness(.85);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Segoe UI", "Microsoft JhengHei", "Noto Sans TC", sans-serif; }
+    body:has(dialog[open]) { overflow: hidden; }
+    button { color: inherit; background: none; border: 0; padding: 0; font: inherit; }
+    button, summary { cursor: pointer; }
+    a, button, summary, .control { transition: transform .2s ease, background-color .2s, box-shadow .2s; }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+    summary { list-style: none; }
+    summary::-webkit-details-marker { display: none; }
+    .icon {
+      width: 1.25rem;
+      height: 1.25rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex: none;
+    }
+    .down { width: 1rem; height: 1rem; transition: transform .2s; }
+    details[open] > summary .down { transform: rotate(180deg); }
+    .control {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+      background-color: var(--glass);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--edge);
+      border-radius: 14px;
+      font-size: .92rem;
+      font-weight: 600;
+      box-shadow: 0 3px 12px #112e6010;
+      text-decoration: none;
+    }
+    .control svg { pointer-events: none; }
+    .control:hover { background-color: var(--overlay); }
+    :root:not([data-theme^="dark"]) .moon, [data-theme^="dark"] .sun { display: none; }
+    .theme-buttons {
+      display: flex;
+      align-items: stretch;
+      border: 1px solid var(--edge);
+      border-radius: 14px;
+      background: var(--glass);
+      box-shadow: 0 3px 12px #112e6010;
+    }
+    .theme-buttons button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      font-size: .92rem;
+      font-weight: 600;
+      gap: 8px;
+    }
+    #themeToggle { width: 8.25rem; justify-content: flex-start; border-radius: 13px 0 0 13px; padding-inline: 13px; }
+    #themeArrow { width: 40px; border-left: 1px solid var(--line); border-radius: 0 13px 13px 0; }
+    .theme-buttons button:hover, [role="menu"] button:hover { background-color: var(--line); }
+    .theme-buttons svg { pointer-events: none; }
+    @media (max-width: 365px) {
+      #themeArrow { width: 34px; }
+    }
+    :is(.picker, .theme-switch) [role="menu"] {
+      position: fixed;
+      z-index: 10;
+      width: max-content;
+      min-width: 174px;
+      max-width: calc(100vw - 24px);
+      padding: 6px;
+      overflow: auto;
+      overscroll-behavior: contain;
+      background: var(--menu-surface, var(--overlay));
+      backdrop-filter: var(--menu-filter, none);
+      border: 1px solid var(--stroke, var(--line));
+      border-radius: 14px;
+      box-shadow: 0 12px 36px #081b4030;
+    }
+    [role="menu"] button {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 500;
+      line-height: 1.4;
+      min-height: 44px;
+      justify-content: space-between;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 9px;
+      font-size: 1rem;
+      text-align: left;
+      scroll-margin-block: 5px;
+    }
+    [role="menu"] button::after { content: ""; width: 7px; height: 7px; margin: 0 3px 0 15px; border-radius: 50%; }
+    [role="menu"] [aria-checked="true"] { color: var(--menu-accent, var(--accent)); font-weight: bold; }
+    [role="menu"] [aria-checked="true"]::after { background: currentColor; }
+    [role="menu"] button:focus-visible { outline-offset: -2px; background-color: var(--active, var(--line)); }
+    [aria-expanded="true"] .down { transform: rotate(180deg); }
+    dialog {
+      width: min(560px, 94vw);
+      max-height: 88dvh;
+      color: var(--ink);
+      background: var(--overlay);
+      padding: 0;
+      border: 1px solid var(--edge);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+    }
+    dialog::backdrop { background: #020f29a6; backdrop-filter: blur(7px); }
+    @media (prefers-reduced-motion: no-preference) {
+      main { animation: appear .23s ease-out; }
+      @keyframes appear { from { opacity: 0; transform: translateY(5px); } }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
+    }
+
+    /* Converter rules from converter.css */
+    [hidden], .action-group:not(:has(> :not([hidden]))), .section:not(:has(.action-group > :not([hidden]))) { display: none !important; }
+    .converter-page {
+      --gap: 8px;
+      --button: #f7faff;
+      --stroke: #bacbe1;
+      --field: #fbfcff;
+      --primary: #225bc9;
+      --active: #dbeaff;
+      color: var(--ink);
+      background: var(--overlay);
+      min-height: 100svh;
+      padding: max(14px, env(safe-area-inset-top)) max(3vw, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(3vw, env(safe-area-inset-left));
+      line-height: 1.45;
+    }
+    .converter-page::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      /* background: var(--sky), url("../bg-home.webp") center / cover; */
+      background: var(--sky);
+    }
+    [data-theme^="dark"] .converter-page {
+      --field: #14243b;
+      --stroke: #4b6382;
+      --button: #1d324e;
+      --primary: #225ecf;
+      --active: #254373;
+    }
+    [data-theme="light-transparent"] .converter-page {
+      --field: rgb(250 251 255 / .12);
+      --button: rgb(247 249 252 / .18);
+      --primary: rgb(22 74 175 / .85);
+      --stroke: #39567965;
+    }
+    [data-theme="dark-transparent"] .converter-page {
+      --field: rgb(31 35 42 / .12);
+      --button: rgb(44 49 58 / .18);
+      --primary: rgb(32 84 181 / .85);
+      --stroke: #bdd9ff66;
+    }
+    [data-theme$="-transparent"] .converter-page {
+      --glass: var(--button);
+      --edge: var(--stroke);
+      --active: color-mix(in srgb, var(--accent) 17%, transparent);
+    }
+    :root[data-theme$="-transparent"] .converter-page .control { backdrop-filter: none; }
+    .toolbar, main { width: min(1100px, 100%); margin-inline: auto; }
+    .toolbar, .heading, .settings, .toolbar button, .editor-bar, .editor button, .action-group, .action-group button, #customizePanel label, summary, #fileEncoding form {
+      display: flex;
+      align-items: center;
+      gap: var(--gap);
+    }
+    .toolbar { justify-content: space-between; margin-bottom: 14px; flex-wrap: wrap; }
+    .heading { gap: 14px; flex: 1 1 0; min-width: 0; }
+    .heading h1 { flex: none; max-width: 100%; }
+    h1 { margin: 0; font-size: clamp(1.15rem, 2.4vw, 1.55rem); letter-spacing: .02em; text-wrap: balance; }
+    button, a, summary { min-height: 44px; justify-content: center; overflow-wrap: anywhere; }
+    button:active { filter: brightness(.94); }
+    /*
+    #homeBtn {
+      color: var(--ink);
+      container-type: inline-size;
+      flex: 0 1 96px;
+      min-width: 44px;
+      white-space: nowrap;
+    }
+    @container (width < 4.5rem) {
+      #homeBtn span { display: none; }
+    }
+    @container (width < 5.25rem) {
+      #homeBtn:lang(en) span { display: none; }
+    }
+    */
+    .file-actions button, #fontbutton button { width: 44px; flex: none; }
+    #fontbutton { gap: 0; overflow: visible; }
+    #fontbutton button { font-size: 1.2rem; border-radius: 12px; }
+    #fontbutton #font-reset { width: 54px; font-size: .94rem; font-variant-numeric: tabular-nums; }
+    #customizeBtn, .settings .picker > button {
+      background: var(--glass);
+      border: 1px solid var(--edge);
+      border-radius: 14px;
+      font-weight: 600;
+      font-size: .94rem;
+      padding-inline: 14px;
+    }
+    .file-actions { gap: 0; }
+    .file-actions button { border-radius: 12px; }
+    .file-actions button + button { border-left: 1px solid var(--line); border-radius: 0 12px 12px 0; }
+
+    /* A single surface. The count has its own line outside the scrollable text. */
+    .editor {
+      border-radius: 14px;
+      border: 1px solid var(--stroke);
+      background: var(--field);
+      transition: box-shadow .18s, border-color .18s;
+    }
+    .editor-bar {
+      min-height: 32px;
+      padding: 0 15px 5px;
+      color: var(--muted);
+      font-size: .865rem;
+      flex-wrap: wrap;
+    }
+    .editor-bar label { cursor: text; }
+    .count { margin-left: auto; font-variant-numeric: tabular-nums; }
+    .editor .undo { color: var(--accent); min-height: 32px; padding-inline: 6px; border-radius: 8px; }
+    textarea {
+      display: block;
+      width: 100%;
+      height: clamp(168px, calc((100svh - 294px) / 2), 460px);
+      min-height: 100px;
+      padding: 14px 15px 6px;
+      resize: vertical;
+      border: 0;
+      border-radius: inherit;
+      background: transparent;
+      color: var(--ink);
+      font: max(.75rem, 1.125em)/1.65 "Segoe UI", "Microsoft JhengHei", sans-serif;
+    }
+    textarea:focus-visible { outline: none; }
+    textarea::placeholder { color: var(--muted); opacity: .92; }
+    .editor:has(textarea:is(:focus, .highlight, .dragover)) {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+    .editor:has(.dragover) { background: var(--active); }
+    @media (prefers-reduced-motion: no-preference) {
+      .flash { animation: flash .38s ease-out; }
+      @keyframes flash { from { background-color: var(--active); } }
+    }
+    .section {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--gap);
+      margin: 14px 0;
+    }
+    .action-group { min-width: 0; align-items: stretch; flex-wrap: wrap; }
+    .action-group > * { flex: 1 1 6.5em; min-width: 0; }
+    .action-group > button, .action-group .picker > button, .reset, #fileEncoding button {
+      background: var(--button);
+      color: var(--ink);
+      border: 1px solid var(--stroke);
+      border-radius: 10px;
+      padding: 8px;
+      font-size: max(.875rem, 1em);
+      font-weight: 550;
+      min-height: 46px;
+      line-height: 1.35;
+    }
+    #toggleConvertBtn { background: var(--primary); color: white; border-color: transparent; font-weight: 700; }
+    #convertButton { width: 100%; height: 100%; }
+    #swapBtn .icon { width: 17px; }
+    #customizeWrapper { position: relative; }
+    #customizePanel {
+      position: absolute;
+      top: calc(100% + 6px);
+      z-index: 12;
+      width: min(245px, calc(100vw - 20px));
+      overflow: auto;
+      overscroll-behavior: contain;
+      background: var(--menu-surface, color-mix(in srgb, var(--overlay) 91%, transparent));
+      backdrop-filter: var(--menu-filter, blur(8px));
+      border: 1px solid var(--stroke);
+      border-radius: 12px;
+      box-shadow: 0 10px 32px #0013382b;
+      padding: 6px 10px;
+      font-size: 1rem;
+    }
+    .settings-block { position: relative; }
+    .settings-block summary { margin-right: 66px; }
+    summary { justify-content: start; font-weight: 700; border-radius: 6px; }
+    summary .down { order: -1; transform: rotate(-90deg); }
+    details[open] > summary .down { transform: none; }
+    #customizePanel label { min-height: 35px; padding: 4px 8px; cursor: pointer; border-radius: 6px; overflow-wrap: anywhere; }
+    #customizePanel input { accent-color: var(--accent); flex: none; width: 15px; height: 15px; margin: 0; }
+    #customizePanel .reset { position: absolute; right: 0; top: 5px; min-height: 34px; padding: 4px 10px; font-size: .88rem; border-radius: 6px; }
+    #customizePanel label:hover, summary:hover { background-color: var(--active); }
+    .encodings { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr)); font-size: .9rem; }
+    #customizePanel .encodings label { padding-inline: 4px; gap: 5px; }
+    #fileEncoding { padding: 24px; }
+    #fileEncoding h2 { margin: 0; font-size: 1.2rem; }
+    #fileEncoding form { flex-wrap: wrap; }
+    #fileEncoding button { flex: auto; }
+    #status {
+      position: fixed;
+      z-index: 15;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: max(20px, env(safe-area-inset-bottom));
+      width: max-content;
+      max-width: 90%;
+      color: var(--overlay);
+      background: var(--ink);
+      border-radius: 14px;
+      padding: 12px 22px;
+      box-shadow: var(--shadow);
+      pointer-events: none;
+    }
+    #status:empty { display: none; }
+    @media (hover:hover) {
+      button:hover:not(#toggleConvertBtn) { background-color: var(--active); }
+      #toggleConvertBtn:hover { filter: brightness(.92); }
+    }
+    @media (max-width: 1100px) {
+      .settings .picker > button, #customizeBtn { padding: 0; width: 44px; }
+      .settings .picker .down, .settings .picker span, #customizeBtn span, #themeToggle span { display: none; }
+      #themeToggle { width: 44px; padding-inline: 0; justify-content: center; }
+    }
+    @media (max-width: 840px) {
+      .section { grid-template-columns: 100%; margin-block: 10px; }
+      textarea { height: clamp(150px, calc((100svh - 395px) / 2), 360px); }
+    }
+    @media (max-width: 720px) {
+      .converter-page { --gap: 6px; }
+      .toolbar { display: grid; grid-template-columns: auto 1fr; margin-bottom: 10px; }
+      .heading { gap: 8px; grid-column: 1 / -1; grid-row: 1; padding-right: 100px; }
+      .heading h1 { font-size: 1.1rem; }
+      .file-actions { grid-column: 2; grid-row: 1; justify-self: end; }
+      #fontbutton { grid-row: 2; }
+      .settings { grid-column: 2; grid-row: 2; justify-self: end; }
+      textarea { height: clamp(135px, calc((100svh - 445px) / 2), 360px); padding: 12px 12px 5px; }
+      .editor-bar { padding-inline: 12px; }
+      .action-group > * { flex-basis: 5.5em; }
+      .action-group > button, .action-group .picker > button { padding: 7px 5px; gap: 4px; }
+    }
+    @media (min-width: 402px) and (max-width: 720px) {
+      #customizeBtn { padding: 0 10px; width: auto; }
+      #customizeBtn span { display: inline; }
+    }
+    @media (max-width: 365px) {
+      .converter-page { --gap: 4px; }
+      #fontbutton button { width: 34px; }
+      #fontbutton #font-reset { width: 46px; }
+      .heading h1 { font-size: 1rem; }
+      .action-group:last-child > * { flex-basis: 5.4em; }
+    }
+    :lang(en) .action-group > * { flex-basis: 7em; }
+    @media (max-width: 490px) {
+      :lang(en) .action-group:last-child > * { flex-basis: 6em; }
+    }
+  </style>
+  <!-- opencc-js, MIT, Copyright (c) nk2028 和貢獻者
+       https://github.com/nk2028/opencc-js/blob/main/LICENSE -->
+  <script defer src="./full.js"></script>
+  <!-- iconv-browser.js based on iconv-lite, MIT, Copyright (c) 2011 Alexander Shtuchkin
+       https://github.com/ashtuchkin/iconv-lite/blob/master/LICENSE -->
+  <script defer src="./iconv-browser.js"></script>
+</head>
+<body class="converter-page">
+  <header class="toolbar">
+    <div class="heading">
+      <!--
+      <a id="homeBtn" class="control" href="../index.html" data-label="home" aria-label="回首頁">
+        <svg class="icon back" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m6-6-6 6 6 6"/></svg>
+        <span data-text="homeText">首頁</span>
+      </a>
+      -->
+      <h1 data-text="title">繁簡轉換工具</h1>
+    </div>
+    <div class="file-actions control">
+      <button id="importBtn" data-label="import" aria-label="匯入文字檔"><svg class="icon import" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg></button>
+      <button id="downloadBtn" data-label="save" aria-label="下載 TXT"><svg class="icon download" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></button>
+    </div>
+    <div id="fontbutton" class="control">
+      <button id="font-minus" data-label="decrease" aria-label="縮小字體">−</button>
+      <button id="font-reset" data-label="resetFont" aria-label="還原預設字體大小">100%</button>
+      <button id="font-plus" data-label="increase" aria-label="放大字體">+</button>
+    </div>
+    <div class="settings">
+      <div id="customizeWrapper">
+        <button id="customizeBtn" data-label="customize" aria-label="自訂" aria-expanded="false" aria-controls="customizePanel"><svg class="icon tune" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h5m4 0h9M3 17h10m4 0h4"/><circle cx="10" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg><span data-text="customize">自訂</span></button>
+        <div id="customizePanel" role="group" data-label="customize" hidden>
+          <div class="settings-block">
+            <details>
+              <summary><span data-text="visibility">按鈕顯示</span><svg class="icon down" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+              <div class="checks" id="displaySettings">
+                <label><input type="checkbox" id="showFontbutton" data-target="fontbutton" checked><span data-text="font">字體大小</span></label>
+                <label><input type="checkbox" id="showToggleConvertBtn" data-target="toggleConvertBtn" checked><span data-text="convert">繁簡轉換</span></label>
+                <label><input type="checkbox" id="showLangSelectWrapper" data-target="langSelectWrapper" checked><span data-text="language">介面語言</span></label>
+                <label><input type="checkbox" id="showConvertWrapper" data-target="convertWrapper" checked><span data-text="variant">繁體版本</span></label>
+                <label><input type="checkbox" id="showPasteBtn" data-target="pasteBtn" checked><span data-text="paste">剪貼簿貼上</span></label>
+                <label><input type="checkbox" id="showCopyOutputBtn" data-target="copyOutputBtn" checked><span data-text="copy">複製結果</span></label>
+                <label><input type="checkbox" id="showFixGbkBtn" data-target="fixGbkBtn" checked><span data-text="fixGbk">修復 GBK 亂碼</span></label>
+                <label><input type="checkbox" id="showFixBig5Btn" data-target="fixBig5Btn" checked><span data-text="fixBig5">修復 Big5 亂碼</span></label>
+                <label><input type="checkbox" id="showClearInputBtn" data-target="clearInputBtn"><span data-text="clearInput">清空輸入</span></label>
+                <label><input type="checkbox" id="showClearOutputBtn" data-target="clearOutputBtn" checked><span data-text="clearOutput">清空輸出</span></label>
+                <label><input type="checkbox" id="showSwapBtn" data-target="swapBtn" checked><span data-text="swap">交換內容</span></label>
+              </div>
+            </details>
+            <button id="resetDisplayBtn" class="reset"><span data-text="reset">重設</span></button>
+          </div>
+          <div class="settings-block">
+            <details open>
+              <summary><span data-text="actions">功能調整</span><svg class="icon down" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+              <div class="checks" id="functionSettings">
+                <label><input type="checkbox" id="pasteAppend"><span id="pasteAppendTitle" data-text="pasteAppend">附加貼上</span></label>
+                <label><input type="checkbox" id="pasteAppendNoNewline" aria-labelledby="pasteAppendTitle pasteBreakTitle"><span id="pasteBreakTitle" data-text="noBreak">不換行</span></label>
+                <label><input type="checkbox" id="appendOutput"><span id="appendOutputTitle" data-text="appendOutput">附加輸出</span></label>
+                <label><input type="checkbox" id="appendOutputNoNewline" aria-labelledby="appendOutputTitle outputBreakTitle"><span id="outputBreakTitle" data-text="noBreak">不換行</span></label>
+                <label><input type="checkbox" id="CustomFixMap"><span data-text="customFix">套用自訂修復表</span></label>
+                <label><input type="checkbox" id="flashHighlight" checked><span data-text="flash">操作時閃爍提示</span></label>
+              </div>
+            </details>
+            <button id="resetFunctionBtn" class="reset"><span data-text="reset">重設</span></button>
+          </div>
+          <details>
+            <summary><span data-text="direction">轉換方向</span><svg class="icon down" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <div class="directions">
+                <label><input type="radio" name="direction" value="auto" checked><span data-text="auto">自動交替</span></label>
+                <label><input type="radio" name="direction" value="simplified"><span data-text="simplified">固定轉簡體</span></label>
+                <label><input type="radio" name="direction" value="traditional"><span data-text="traditional">固定轉繁體</span></label>
+              </div>
+          </details>
+          <details>
+            <summary><span data-text="importEncoding">匯入編碼</span><svg class="icon down" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <div class="encodings">
+              <label><input type="radio" name="encoding" value="detect" checked><span data-text="detect">自動判斷</span></label>
+              <label><input type="radio" name="encoding" value="utf-8">UTF-8</label>
+              <label><input type="radio" name="encoding" value="gbk">GBK</label>
+              <label><input type="radio" name="encoding" value="big5">Big5</label>
+              <label><input type="radio" name="encoding" value="utf-16le">UTF-16 LE</label>
+              <label><input type="radio" name="encoding" value="utf-16be">UTF-16 BE</label>
+            </div>
+          </details>
+        </div>
+      </div>
+      <div class="picker" id="langSelectWrapper">
+          <button id="langButton" aria-expanded="false" aria-haspopup="menu" aria-controls="langOptions">
+            <svg class="icon globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span class="choice"></span><svg class="icon down" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div id="langOptions" role="menu" data-label="language" hidden>
+            <button role="menuitemradio" tabindex="-1" data-value="zh-TW" lang="zh-TW">繁體中文</button>
+            <button role="menuitemradio" tabindex="-1" data-value="zh-CN" lang="zh-CN">简体中文</button>
+            <button role="menuitemradio" tabindex="-1" data-value="en" lang="en">English</button>
+          </div>
+        </div>
+      <div class="theme-switch"></div>
+    </div>
+  </header>
+  <main>
+    <section class="editor" id="inputPanel">
+      <textarea id="input" spellcheck="false" data-hint="inputHint" aria-describedby="inputCount"></textarea>
+      <div class="editor-bar">
+        <label for="input"><span data-text="source">輸入原文</span></label>
+        <button id="undoInput" class="undo" hidden><svg class="icon undo" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 4 9l5 5M4 9h10a6 6 0 1 1 0 12h-4"/></svg><span data-text="undo">復原</span></button>
+        <span class="count" id="inputCount"></span>
+      </div>
+    </section>
+    <div class="section">
+      <div class="action-group conversion">
+        <button id="toggleConvertBtn" aria-keyshortcuts="Control+Enter Meta+Enter"><span data-text="auto-t2s">繁/簡 → 簡體</span></button>
+        <div class="picker" id="convertWrapper">
+          <button id="convertButton" aria-expanded="false" aria-haspopup="menu" aria-controls="convertOption">
+            <span class="choice"></span><svg class="icon down" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div id="convertOption" role="menu" data-label="variant" hidden>
+            <button role="menuitemradio" tabindex="-1" data-value="t" data-text="t">官版繁體 (t)</button>
+            <button role="menuitemradio" tabindex="-1" data-value="tw" data-text="tw">台版繁體 (tw)</button>
+            <button role="menuitemradio" tabindex="-1" data-value="hk" data-text="hk">港版繁體 (hk)</button>
+            <button role="menuitemradio" tabindex="-1" data-value="twp" data-text="twp">台版＋詞語 (twp)</button>
+          </div>
+        </div>
+      </div>
+      <div class="action-group">
+        <button id="pasteBtn" data-for="input"><span data-text="paste">剪貼簿貼上</span></button>
+        <button id="copyOutputBtn" data-for="output"><span data-text="copy">複製結果</span></button>
+      </div>
+      <div class="action-group">
+        <button id="fixGbkBtn"><span data-text="fixGbk">修復 GBK 亂碼</span></button>
+        <button id="fixBig5Btn"><span data-text="fixBig5">修復 Big5 亂碼</span></button>
+      </div>
+      <div class="action-group">
+        <button id="clearInputBtn" data-for="input"><span data-text="clearInput">清空輸入</span></button>
+        <button id="clearOutputBtn" data-for="output"><span data-text="clearOutput">清空輸出</span></button>
+        <button id="swapBtn"><svg class="icon swap" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18m-4-14 4-4 4 4m6 14V3m-4 14 4 4 4-4"/></svg><span data-text="swap">交換內容</span></button>
+      </div>
+    </div>
+    <section class="editor" id="outputPanel">
+      <textarea id="output" spellcheck="false" data-hint="outputHint" aria-describedby="outputCount"></textarea>
+      <div class="editor-bar">
+        <label for="output"><span data-text="result">轉換結果</span></label>
+        <button id="undoOutput" class="undo" hidden><svg class="icon undo" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 4 9l5 5M4 9h10a6 6 0 1 1 0 12h-4"/></svg><span data-text="undo">復原</span></button>
+        <span class="count" id="outputCount"></span>
+      </div>
+    </section>
+  </main>
+  <input hidden type="file" id="fileInput" accept="text/*,.txt,.srt,.lrc,.csv,.md,.log">
+  <dialog id="fileEncoding" aria-labelledby="encodingTitle">
+    <h2 id="encodingTitle" data-text="encoding">選擇文字編碼</h2>
+    <p data-text="encodingHint">無法使用目前的編碼讀取檔案，請選擇原始編碼。</p>
+    <form method="dialog">
+      <button value="utf-8">UTF-8</button>
+      <button value="big5">Big5</button>
+      <button value="gbk">GBK</button>
+      <button value="utf-16le">UTF-16 LE</button>
+      <button value="utf-16be">UTF-16 BE</button>
+      <button value="" data-text="cancel">取消</button>
+    </form>
+  </dialog>
+  <div id="status" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+    /* Merged from theme.js */
+    'use strict';
+
+    // Shared keyboard and positioning behavior for the theme, language and variant menus.
+    function bindChoiceMenu(picker, onSelect) {
+      const button = picker.querySelector('[aria-haspopup="menu"]');
+      const menu = picker.querySelector('[role="menu"]');
+      const items = [...menu.children];
+      let openedAtY;
+
+      function close(restore = true) {
+        if (menu.hidden) return;
+        menu.hidden = true;
+        button.setAttribute('aria-expanded', 'false');
+        if (restore) button.focus({preventScroll: true});
+      }
+
+      function open() {
+        openedAtY = window.scrollY;
+        button.setAttribute('aria-expanded', 'true');
+        menu.hidden = false;
+        const box = button.getBoundingClientRect();
+        const above = box.top - 18;
+        const below = innerHeight - box.bottom - 18;
+        const up = below < menu.scrollHeight && above > below;
+        menu.style.maxHeight = Math.max(60, up ? above : below) + 'px';
+        menu.style.top = (up ? box.top - menu.offsetHeight - 6 : box.bottom + 6) + 'px';
+        menu.style.left = Math.max(12, Math.min(box.left, innerWidth - menu.offsetWidth - 12)) + 'px';
+        menu.querySelector('[aria-checked="true"]').focus({preventScroll: true});
+      }
+
+      button.addEventListener('click', () => menu.hidden ? open() : close());
+      menu.addEventListener('click', event => {
+        const item = event.target.closest('[data-value]');
+        if (!item) return;
+        close();
+        onSelect(item.dataset.value);
+      });
+      picker.addEventListener('keydown', event => {
+        const key = event.key;
+        if (!menu.hidden && ['Escape', 'Tab'].includes(key)) {
+          if (key === 'Escape') event.preventDefault();
+          close();
+          return;
+        }
+        if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(key)) return;
+        event.preventDefault();
+        if (menu.hidden) {
+          open();
+          if (key.startsWith('Arrow')) return;
+        }
+        const current = items.indexOf(document.activeElement);
+        const index = {Home: 0, End: items.length - 1, ArrowUp: current - 1, ArrowDown: current + 1}[key];
+        items[(index + items.length) % items.length].focus();
+      });
+      function dismiss(event) {
+        if (!picker.contains(event.target)) close(false);
+      }
+      document.addEventListener('pointerdown', dismiss);
+      document.addEventListener('focusin', dismiss);
+      window.addEventListener('resize', () => close());
+      window.addEventListener('scroll', () => {
+        // A scroll event from bringing the trigger into view may arrive after the click.
+        if (window.scrollY !== openedAtY) close();
+      }, {passive: true});
+    }
+
+    // All three pages use the same stored theme and cycle order.
+    const themeSwitch = (() => {
+      const modes = ['light', 'light-transparent', 'dark', 'dark-transparent'];
+      const labels = {
+        'zh-TW': ['淺色', '淺色透明', '深色', '深色透明', '切換主題', '選擇主題'],
+        'zh-CN': ['浅色', '浅色透明', '深色', '深色透明', '切换主题', '选择主题'],
+        en: ['Light', 'Light glass', 'Dark', 'Dark glass', 'Cycle theme', 'Choose theme']
+      };
+      const group = document.querySelector('.theme-switch');
+      group.innerHTML = `
+        <div class="theme-buttons">
+          <button id="themeToggle">
+            <svg class="icon sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+            <svg class="icon moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg>
+            <span aria-live="polite"></span>
+          </button>
+          <button id="themeArrow" aria-expanded="false" aria-haspopup="menu" aria-controls="themeOptions">
+            <svg class="icon down" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+        </div>
+        <div id="themeOptions" role="menu" hidden></div>`;
+      const cycle = group.querySelector('#themeToggle');
+      const arrow = group.querySelector('#themeArrow');
+      const menu = group.querySelector('#themeOptions');
+      for (const mode of modes) {
+        const option = document.createElement('button');
+        option.setAttribute('role', 'menuitemradio');
+        option.tabIndex = -1;
+        option.dataset.value = mode;
+        menu.append(option);
+      }
+      let index = 0;
+      function readTheme() {
+        try { index = Math.max(0, modes.indexOf(localStorage.getItem('theme'))); } catch {}
+      }
+      readTheme();
+
+      // A cached page keeps its DOM, including edits, but its preferences may be stale.
+      function onRestore(updateLanguage) {
+        window.addEventListener('pageshow', event => {
+          if (!event.persisted) return;
+          readTheme();
+          let language;
+          try { language = localStorage.getItem('lang'); } catch { language = document.documentElement.lang; }
+          updateLanguage(language);
+        });
+      }
+
+      function render() {
+        const names = labels[document.documentElement.lang] || labels['zh-TW'];
+        document.documentElement.dataset.theme = modes[index];
+        cycle.querySelector('span').textContent = names[index];
+        cycle.title = names[4] + ' · ' + names[index];
+        cycle.setAttribute('aria-label', cycle.title);
+        arrow.title = names[5];
+        arrow.setAttribute('aria-label', arrow.title);
+        menu.setAttribute('aria-label', names[5]);
+        [...menu.children].forEach((option, i) => {
+          option.textContent = names[i];
+          option.setAttribute('aria-checked', String(i === index));
+        });
+      }
+
+      function apply(next) {
+        index = next;
+        render();
+        try { localStorage.setItem('theme', modes[index]); } catch {}
+      }
+      cycle.addEventListener('click', () => {
+        if (!menu.hidden) arrow.click();
+        apply((index + 1) % modes.length);
+        cycle.focus({preventScroll: true});
+      });
+      bindChoiceMenu(group, value => apply(modes.indexOf(value)));
+      render();
+      return {render, onRestore};
+    })();
+  </script>
+  <script>
+    /* Merged from converter.js */
+    'use strict';
+
+    // Strings are ordered by interface language, independent of conversion direction.
+    const languages = ['zh-TW', 'zh-CN', 'en'];
+    const messages = {
+      "title": ["繁簡轉換工具","繁简转换工具","Chinese Converter"],
+      "home": ["回首頁","回首页","Home"],
+      "homeText": ["首頁","首页","Home"],
+      "customize": ["自訂","自定义","Customize"],
+      "language": ["介面語言","界面语言","Language"],
+      "decrease": ["縮小字體","缩小字体","Decrease font size"],
+      "increase": ["放大字體","放大字体","Increase font size"],
+      "font": ["字體大小","字体大小","Font size"],
+      "resetFont": ["還原預設字體大小","恢复默认字号","Reset font size"],
+      "source": ["輸入原文","输入原文","Input"],
+      "result": ["轉換結果","转换结果","Output"],
+      "inputHint": ["在這裡輸入、貼上文字或拖入文字檔…","在这里输入、粘贴文字或拖入文本文件…","Type, paste or drop a text file here…"],
+      "outputHint": ["轉換結果會顯示在這裡…","转换结果会显示在这里…","Converted text appears here…"],
+      "count": ["字","字","characters"],
+      "import": ["匯入文字檔","导入文本文件","Import text file"],
+      "save": ["下載 TXT","下载 TXT","Download TXT"],
+      "undo": ["復原","撤销","Undo"],
+      "t2s": ["轉為簡體","转为简体","To Simplified"],
+      "s2t": ["轉為繁體","转为繁体","To Traditional"],
+      "auto-t2s": ["繁/簡 → 簡體","繁/简 → 简体","CN/TW → Simplified"],
+      "auto-s2t": ["繁/簡 → 繁體","繁/简 → 繁体","CN/TW → Traditional"],
+      "variant": ["繁體版本","繁体版本","Traditional variant"],
+      "t": ["官版繁體 (t)","标准繁体 (t)","Standard (t)"],
+      "tw": ["台版繁體 (tw)","台湾繁体 (tw)","Taiwan (tw)"],
+      "hk": ["港版繁體 (hk)","香港繁体 (hk)","Hong Kong (hk)"],
+      "twp": ["台版＋詞語 (twp)","台湾＋词语 (twp)","Taiwan + phrases (twp)"],
+      "paste": ["剪貼簿貼上","粘贴剪贴板","Paste"],
+      "copy": ["複製結果","复制结果","Copy output"],
+      "fixGbk": ["修復 GBK 亂碼","修复 GBK 乱码","Fix GBK"],
+      "fixBig5": ["修復 Big5 亂碼","修复 Big5 乱码","Fix Big5"],
+      "clearInput": ["清空輸入","清空输入","Clear input"],
+      "clearOutput": ["清空輸出","清空输出","Clear output"],
+      "swap": ["交換內容","交换内容","Swap"],
+      "direction": ["轉換方向","转换方向","Conversion direction"],
+      "auto": ["自動交替","自动交替","Alternate"],
+      "simplified": ["固定轉簡體","固定转简体","Always Simplified"],
+      "traditional": ["固定轉繁體","固定转繁体","Always Traditional"],
+      "actions": ["功能調整","功能调整","Behavior"],
+      "visibility": ["按鈕顯示","按钮显示","Visible controls"],
+      "reset": ["重設","重置","Reset"],
+      "convert": ["繁簡轉換","繁简转换","Convert"],
+      "pasteAppend": ["附加貼上","追加粘贴","Append pasted text"],
+      "appendOutput": ["附加輸出","追加输出","Append output"],
+      "noBreak": ["不換行","不换行","No line break"],
+      "customFix": ["套用自訂修復表","使用自定义修复表","Use custom repair table"],
+      "flash": ["操作時閃爍提示","操作时闪烁提示","Flash on action"],
+      "empty": ["請先輸入文字","请先输入文字","Enter some text first"],
+      "noOutput": ["目前沒有輸出內容","目前没有输出内容","No output yet"],
+      "convertedS": ["已轉為簡體","已转为简体","Converted to Simplified"],
+      "convertedT": ["已轉為繁體","已转为繁体","Converted to Traditional"],
+      "failed": ["轉換失敗，請確認轉換程式已載入。","转换失败，请确认转换程序已加载。","Conversion failed. Check that the converter loaded."],
+      "copied": ["已複製結果","已复制结果","Output copied"],
+      "copyError": ["請選取結果並手動複製。","请选择结果并手动复制。","Select the output and copy it manually."],
+      "pasteError": ["請在輸入框中手動貼上。","请在输入框中手动粘贴。","Paste directly into the input field."],
+      "emptyClip": ["剪貼簿沒有文字","剪贴板没有文字","The clipboard has no text"],
+      "pasted": ["已貼上文字","已粘贴文字","Text pasted"],
+      "repaired": ["已嘗試修復亂碼","已尝试修复乱码","Repair attempted"],
+      "repairError": ["無法修復這段文字","无法修复这段文字","Could not repair this text"],
+      "swapped": ["已交換內容","已交换内容","Text swapped"],
+      "cleared": ["已清空，可按復原取回文字。","已清空，可按撤销恢复文字。","Cleared. Choose Undo to restore the text."],
+      "restored": ["已復原","已恢复","Text restored"],
+      "resetOk": ["已還原預設設定","已恢复默认设置","Defaults restored"],
+      "imported": ["已匯入文字","已导入文字","Text imported"],
+      "fileError": ["無法讀取文字檔，請確認檔案格式。","无法读取文本文件，请确认文件格式。","Unable to read the file. Check its format."],
+      "fileEmpty": ["檔案沒有文字","文件没有文字","The file is empty"],
+      "encoding": ["選擇文字編碼","选择文本编码","Choose the text encoding"],
+      "importEncoding": ["匯入編碼","导入编码","Import encoding"],
+      "detect": ["自動判斷","自动检测","Auto-detect"],
+      "loading": ["轉換程式載入中，請稍後再試。","转换程序加载中，请稍后再试。","Converter is loading. Try again shortly."],
+      "encodingHint": ["無法使用目前的編碼讀取檔案，請選擇原始編碼。","无法使用当前编码读取文件，请选择原始编码。","Unable to read this file with the current encoding. Choose its original encoding."],
+      "cancel": ["取消","取消","Cancel"],
+    };
+
+    const byId = id => document.getElementById(id);
+    const input = byId('input');
+    const output = byId('output');
+    const settings = byId('customizePanel');
+    const statusBox = byId('status');
+    const pickers = [...document.querySelectorAll('.picker')];
+    const preferences = {language: 'lang', variant: 'convertMode'};
+    let nextDirection = 't2s';
+    let statusTimer;
+
+    function read(key) {
+      try { return localStorage.getItem(key); } catch { return null; }
+    }
+    function save(key, value) {
+      try { localStorage.setItem(key, value); } catch { /* Session only. */ }
+    }
+
+    const selected = {};
+    for (const picker of pickers) {
+      const key = picker.querySelector('[role=menu]').dataset.label;
+      const options = [...picker.querySelectorAll('[data-value]')];
+      const saved = read(preferences[key]);
+      selected[key] = options.some(option => option.dataset.value === saved) ? saved : options[0].dataset.value;
+    }
+    function t(key) {
+      return messages[key][languages.indexOf(selected.language)];
+    }
+    function notify(key, error = false) {
+      clearTimeout(statusTimer);
+      statusBox.textContent = t(key);
+      statusTimer = setTimeout(() => statusBox.textContent = '', error ? 5000 : 1900);
+    }
+    function setLabel(element, label) {
+      element.title = label;
+      element.setAttribute('aria-label', label);
+    }
+
+    function updateCount(area) {
+      // Count Unicode code points, including whitespace, without allocating an array for large files.
+      let length = 0;
+      for (const char of area.value) length++;
+      const unit = selected.language === 'en' && length === 1 ? 'character' : t('count');
+      byId(area.id + 'Count').textContent = length.toLocaleString(selected.language) + ' ' + unit;
+    }
+
+    function renderDirection() {
+      const label = byId('toggleConvertBtn').querySelector('span');
+      label.dataset.text = directionMode() === 'auto' ? 'auto-' + nextDirection : nextDirection;
+      label.textContent = t(label.dataset.text);
+      byId('toggleConvertBtn').title = label.textContent + '  (Ctrl + Enter)';
+    }
+    const encodings = [...settings.querySelectorAll('[name=encoding]')];
+    const importEncoding = () => encodings.find(radio => radio.checked);
+    function renderImportLabel() {
+      const choice = importEncoding();
+      setLabel(byId('importBtn'), t('import') + ' · ' + choice.parentElement.textContent.trim());
+    }
+    for (const radio of encodings) {
+      if (radio.value === read('importEncoding')) radio.checked = true;
+      radio.onchange = () => {
+        save('importEncoding', radio.value);
+        renderImportLabel();
+      };
+    }
+    function renderPreferences() {
+      document.documentElement.lang = selected.language;
+      themeSwitch.render();
+      document.querySelectorAll('[data-text]').forEach(el => el.textContent = t(el.dataset.text));
+      document.querySelectorAll('[data-hint]').forEach(el => el.placeholder = t(el.dataset.hint));
+      document.querySelectorAll('[data-label]').forEach(el => setLabel(el, t(el.dataset.label)));
+      for (const picker of pickers) {
+        const menu = picker.querySelector('[role=menu]');
+        const key = menu.dataset.label;
+        const trigger = picker.querySelector('button');
+        for (const item of menu.children) {
+          const checked = selected[key] === item.dataset.value;
+          item.setAttribute('aria-checked', String(checked));
+          if (checked) {
+            picker.querySelector('.choice').textContent = item.textContent;
+            setLabel(trigger, t(key) + ' · ' + item.textContent);
+          }
+        }
+      }
+      renderDirection();
+      renderImportLabel();
+      updateCount(input);
+      updateCount(output);
+    }
+
+    for (const picker of pickers) {
+      const key = picker.querySelector('[role=menu]').dataset.label;
+      bindChoiceMenu(picker, value => {
+        selected[key] = value;
+        save(preferences[key], value);
+        renderPreferences();
+      });
+    }
+
+    // Keep the saved keys and the original 62.5-based font scale compatible with older visits.
+    let scale = Number(read('customFontScale')) || 62.5;
+    function setScale(value) {
+      scale = Math.min(112.5, Math.max(37.5, value));
+      const percent = Math.round(scale / 62.5 * 100) + '%';
+      document.body.style.fontSize = percent;
+      byId('font-reset').textContent = percent;
+      save('customFontScale', scale);
+    }
+    byId('font-minus').onclick = () => setScale(scale - 5);
+    byId('font-plus').onclick = () => setScale(scale + 5);
+    byId('font-reset').onclick = () => setScale(62.5);
+
+    const settingsButton = byId('customizeBtn');
+    const settingsWrapper = byId('customizeWrapper');
+    function placeSettings() {
+      if (settings.hidden) return;
+      const rect = settingsButton.getBoundingClientRect();
+      const left = Math.max(10, Math.min(rect.left, innerWidth - settings.offsetWidth - 10));
+      settings.style.left = (left - rect.left) + 'px';
+      settings.style.maxHeight = Math.max(90, innerHeight - rect.bottom - 16) + 'px';
+    }
+    function showSettings(open) {
+      settings.hidden = !open;
+      settingsButton.setAttribute('aria-expanded', String(open));
+      if (open) placeSettings();
+    }
+    settingsButton.onclick = () => showSettings(settings.hidden);
+    settingsWrapper.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !settings.hidden) {
+        event.preventDefault();
+        showSettings(false);
+        settingsButton.focus();
+      } else if (event.key === 'ArrowDown' && event.target === settingsButton) {
+        event.preventDefault();
+        showSettings(true);
+        settings.querySelector('summary').focus();
+      }
+    });
+    function dismissSettings(event) {
+      if (!settings.hidden && !settingsWrapper.contains(event.target)) showSettings(false);
+    }
+    document.addEventListener('pointerdown', dismissSettings);
+    document.addEventListener('focusin', dismissSettings);
+    window.addEventListener('resize', placeSettings);
+
+    const directions = [...settings.querySelectorAll('[name=direction]')];
+    function directionMode() {
+      return directions.find(radio => radio.checked).value;
+    }
+    function updateDirection() {
+      const mode = directionMode();
+      nextDirection = mode === 'traditional' ? 's2t' : 't2s';
+      save('conversionDirection', mode);
+      renderDirection();
+    }
+    for (const radio of directions) {
+      if (radio.value === read('conversionDirection')) radio.checked = true;
+      radio.addEventListener('change', updateDirection);
+    }
+
+    function bindSettings(group, key, reset) {
+      const checks = [...group.querySelectorAll('input')];
+      let saved;
+      try { saved = JSON.parse(read(key)); } catch { /* Use markup defaults. */ }
+      for (const check of checks) {
+        if (typeof saved?.[check.id] === 'boolean') check.checked = saved[check.id];
+      }
+      function apply(changed) {
+        if (group.id === 'functionSettings') {
+          for (const id of ['pasteAppend', 'appendOutput']) {
+            const base = byId(id);
+            const inline = byId(id + 'NoNewline');
+            if (changed === base && !base.checked) inline.checked = false;
+            if (inline.checked) base.checked = true;
+          }
+        }
+        for (const check of checks) {
+          if (check.dataset.target) byId(check.dataset.target).hidden = !check.checked;
+        }
+        placeSettings();
+        save(key, JSON.stringify(Object.fromEntries(checks.map(check => [check.id, check.checked]))));
+      }
+      group.onchange = event => apply(event.target);
+      reset.onclick = () => {
+        for (const check of checks) check.checked = check.defaultChecked;
+        apply();
+      };
+      apply();
+    }
+    bindSettings(byId('displaySettings'), 'buttonDisplaySettings', byId('resetDisplayBtn'));
+    bindSettings(byId('functionSettings'), 'buttonFunctionSettings', byId('resetFunctionBtn'));
+    setScale(scale);
+    updateDirection();
+    renderPreferences();
+    themeSwitch.onRestore(lang => {
+      selected.language = languages.includes(lang) ? lang : languages[0];
+      renderPreferences();
+      placeSettings();
+    });
+
+    function flash(area) {
+      if (!byId('flashHighlight').checked) return;
+      area.classList.remove('flash');
+      void area.offsetWidth;
+      area.classList.add('flash');
+    }
+
+    // Keep a short, in-memory history of button and drop actions. A swap is one action.
+    const undoButtons = new Map([[input, byId('undoInput')], [output, byId('undoOutput')]]);
+    let historyEntries = [];
+    function lastEdit(area) {
+      const entry = historyEntries.findLast(batch => batch.some(item => item.area === area));
+      // Undo a swap only when neither side has been changed since.
+      if (entry?.length === 2 && entry !== historyEntries.at(-1)) return;
+      return entry;
+    }
+    function updateUndoButtons() {
+      for (const [area, button] of undoButtons) button.hidden = !lastEdit(area);
+    }
+    function applyEdit(changes) {
+      if (changes.every(([area, value]) => area.value === value)) return;
+      historyEntries.push(changes.map(([area]) => ({
+        area, value: area.value, start: area.selectionStart, end: area.selectionEnd,
+        direction: area.selectionDirection, scroll: area.scrollTop
+      })));
+      if (historyEntries.length > 10) historyEntries.shift();
+      for (const [area, value] of changes) {
+        area.value = value;
+        updateCount(area);
+        flash(area);
+      }
+      updateUndoButtons();
+    }
+    function write(area, text, appendKey) {
+      if (appendKey && byId(appendKey).checked && area.value) {
+        const separator = byId(appendKey + 'NoNewline').checked ? '' : '\n';
+        text = area.value + separator + text;
+      }
+      applyEdit([[area, text]]);
+    }
+    function clearArea(area) {
+      if (!area.value) return;
+      write(area, '');
+      notify('cleared');
+    }
+    function restore(area) {
+      const entry = lastEdit(area);
+      if (!entry) return;
+      historyEntries.splice(historyEntries.indexOf(entry), 1);
+      area.focus({preventScroll: true});
+      for (const item of entry) {
+        item.area.value = item.value;
+        item.area.setSelectionRange(item.start, item.end, item.direction);
+        item.area.scrollTop = item.scroll;
+        updateCount(item.area);
+        flash(item.area);
+      }
+      updateUndoButtons();
+      notify('restored');
+    }
+    for (const [area, undo] of undoButtons) {
+      undo.onclick = () => restore(area);
+      area.oninput = () => {
+        // Native editing owns Ctrl+Z from here. Discard dependent swaps and older states.
+        const swap = historyEntries.findLastIndex(batch => batch.length === 2);
+        historyEntries = historyEntries.slice(swap + 1).filter(batch => batch[0].area !== area);
+        updateUndoButtons();
+        updateCount(area);
+      };
+    }
+    byId('clearInputBtn').onclick = () => clearArea(input);
+    byId('clearOutputBtn').onclick = () => clearArea(output);
+    byId('swapBtn').onclick = () => {
+      applyEdit([[input, output.value], [output, input.value]]);
+      notify('swapped');
+    };
+    for (const button of document.querySelectorAll('button[data-for]')) {
+      const area = byId(button.dataset.for);
+      button.onmouseenter = () => area.classList.add('highlight');
+      button.onmouseleave = () => area.classList.remove('highlight');
+    }
+
+    // The lightweight UI runs before the deferred conversion libraries.
+    let loadingLibraries = true;
+    document.addEventListener('DOMContentLoaded', () => loadingLibraries = false);
+    function convert() {
+      if (!input.value.trim()) return notify('empty', true);
+      if (!window.OpenCC) return notify(loadingLibraries ? 'loading' : 'failed', true);
+      const simplify = nextDirection === 't2s';
+      const from = simplify ? (selected.variant === 'twp' ? 'twp' : 't') : 'cn';
+      const to = simplify ? 'cn' : selected.variant;
+      try {
+        const converter = window.OpenCC.Converter({from, to});
+        write(output, converter(input.value), 'appendOutput');
+      } catch {
+        return notify('failed', true);
+      }
+      notify(simplify ? 'convertedS' : 'convertedT');
+      if (directionMode() === 'auto') {
+        nextDirection = simplify ? 's2t' : 't2s';
+        renderDirection();
+      }
+    }
+    byId('toggleConvertBtn').onclick = convert;
+
+    // Ctrl+Enter can replace the output while keyboard focus stays in the input.
+    let undoConversion = false;
+    for (const type of ['pointerdown', 'focusin', 'input']) {
+      document.addEventListener(type, () => undoConversion = false);
+    }
+    document.addEventListener('keydown', event => {
+      const justConverted = undoConversion;
+      if (!['Control', 'Meta'].includes(event.key)) undoConversion = false;
+      if (event.isComposing || event.repeat || document.querySelector('[aria-expanded="true"]') || byId('fileEncoding').open) return;
+      if (!event.ctrlKey && !event.metaKey) return;
+      if (!event.shiftKey && !event.altKey && event.key.toLowerCase() === 'z') {
+        const area = !justConverted && undoButtons.has(event.target)
+          ? event.target : historyEntries.at(-1)?.[0].area;
+        if (area && lastEdit(area)) {
+          event.preventDefault();
+          restore(area);
+        }
+      } else if (event.key === 'Enter') {
+        event.preventDefault();
+        const previous = historyEntries.at(-1);
+        convert();
+        undoConversion = historyEntries.at(-1) !== previous;
+      }
+    });
+
+
+    // 修復表：PUA → 正確字（可自行擴充）
+    const puaFixMap = {
+        "\uE000": "．",
+        "\uE001": "、",
+        "\uE002": "。",
+        "\uE003": "．",
+        "\uE004": "○",
+        "\uE005": "●",
+        "\uE006": "◎",
+        "\uE007": "☆",
+        "\uE008": "★",
+        "\uE009": "◇",
+        "\uE00A": "◆",
+        "\uE00B": "□",
+        "\uE00C": "■",
+        "\uE00D": "△",
+        "\uE00E": "▲",
+        "\uE00F": "▽",
+        "\uE010": "▼",
+        "\uE011": "※",
+        "\uE012": "→",
+        "\uE013": "←",
+        "\uE014": "↑",
+        "\uE015": "↓",
+        "\uE016": "↔",
+        "\uE017": "‧",
+        "\uE018": "—",
+        "\uE019": "–",
+        "\uE01A": "―",
+        "\uE01B": "…",
+        "\uE707": "器",
+        "\uF707": "器",
+        "\uE5D0": "龜",
+        "\uE5D1": "龜",
+        "\uE7C9": "臺",
+        "\uE7CA": "台",
+        "\uF761": "谴",
+        "\uF849": "蔣",
+        "\uF8A1": "，",
+        "\uF8A2": "。",
+        "\uF8A3": "、",
+        "\uF8A4": "；",
+        "\uF8A5": "：",
+        "\uF8A6": "？",
+        "\uF8A7": "！",
+        "\uF8A8": "⋯",
+        "\uF8A9": "……",
+        "\uF8AA": "—",
+        "\uF8AB": "–",
+        "\uF8AC": "―",
+        "\uF8AD": "…",
+        // 更多可從 HKSCS-2008 PUA mapping 補
+        // 來源是黑暗執行緒部落格 + PTT/巴哈姆特 等台灣社群常見補丁
+    };
+
+    // Preserve the original repair table's Big5 round-trip test for both repair directions.
+    function canEncodeInBig5(char) {
+      try { return iconv.decode(iconv.encode(char, 'big5'), 'big5') === char; }
+      catch { return false; }
+    }
+    function repair(wrongEncoding, originalEncoding) {
+      const text = input.value;
+      if (!text.trim()) return notify('empty', true);
+      if (typeof iconv === 'undefined') return notify(loadingLibraries ? 'loading' : 'failed', true);
+      const transcode = part => iconv.decode(iconv.encode(part, wrongEncoding), originalEncoding);
+      try {
+        let result = '';
+        if (byId('CustomFixMap').checked) {
+          let segment = '';
+          for (const char of text) {
+            if (canEncodeInBig5(char)) {
+              segment += char;
+            } else {
+              if (segment) result += transcode(segment);
+              segment = '';
+              result += puaFixMap[char] || char;
+            }
+          }
+          if (segment) result += transcode(segment);
+        } else {
+          result = transcode(text);
+        }
+        write(output, result, 'appendOutput');
+        notify('repaired');
+      } catch {
+        notify('repairError', true);
+      }
+    }
+    byId('fixGbkBtn').onclick = () => repair('big5', 'gbk');
+    byId('fixBig5Btn').onclick = () => repair('gbk', 'big5');
+
+    byId('copyOutputBtn').onclick = async () => {
+      if (!output.value) return notify('noOutput', true);
+      try {
+        await navigator.clipboard.writeText(output.value);
+      } catch {
+        output.focus();
+        output.select();
+        try {
+          if (!document.execCommand('copy')) return notify('copyError', true);
+        } catch { return notify('copyError', true); }
+      }
+      flash(output);
+      notify('copied');
+    };
+    function pasteText(text) {
+      write(input, text, 'pasteAppend');
+      input.focus();
+      input.setSelectionRange(input.value.length, input.value.length);
+      input.scrollTop = input.scrollHeight;
+    }
+    byId('pasteBtn').onclick = async () => {
+      try {
+        const text = await navigator.clipboard.readText();
+        if (!text) return notify('emptyClip', true);
+        pasteText(text);
+        notify('pasted');
+      } catch {
+        input.focus();
+        notify('pasteError', true);
+      }
+    };
+
+    const fileInput = byId('fileInput');
+    const encodingDialog = byId('fileEncoding');
+    function detectEncoding(bytes) {
+      if (bytes[0] === 255 && bytes[1] === 254) return 'utf-16le';
+      if (bytes[0] === 254 && bytes[1] === 255) return 'utf-16be';
+      return 'utf-8';
+    }
+    function chooseEncoding() {
+      encodingDialog.returnValue = '';
+      return new Promise(resolve => {
+        encodingDialog.addEventListener('close', () => resolve(encodingDialog.returnValue), {once: true});
+        encodingDialog.showModal();
+      });
+    }
+    let importing = false;
+    async function importFile(file) {
+      if (!file || importing) return;
+      importing = true;
+      try {
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        const choice = importEncoding().value;
+        let encoding = choice === 'detect' ? detectEncoding(bytes) : choice;
+        let text;
+        try {
+          text = new TextDecoder(encoding, {fatal: true}).decode(bytes);
+        } catch {
+          encoding = await chooseEncoding();
+          if (!encoding) return;
+          text = new TextDecoder(encoding, {fatal: true}).decode(bytes);
+        }
+        if (!text) return notify('fileEmpty', true);
+        pasteText(text);
+        notify('imported');
+        statusBox.textContent += ' · ' + encoding.toUpperCase();
+      } catch {
+        notify('fileError', true);
+      } finally {
+        importing = false;
+      }
+    }
+    byId('importBtn').onclick = () => fileInput.click();
+    fileInput.onchange = () => {
+      const file = fileInput.files[0];
+      fileInput.value = '';
+      importFile(file);
+    };
+    input.ondragover = event => {
+      event.preventDefault();
+      input.classList.add('dragover');
+    };
+    input.ondragleave = () => input.classList.remove('dragover');
+    input.ondrop = event => {
+      event.preventDefault();
+      input.classList.remove('dragover');
+      if (event.dataTransfer.files.length) return importFile(event.dataTransfer.files[0]);
+      const text = event.dataTransfer.getData('text/plain');
+      if (text) pasteText(text);
+    };
+    byId('downloadBtn').onclick = () => {
+      if (!output.value) return notify('noOutput', true);
+      const url = URL.createObjectURL(new Blob([output.value], {type:'text/plain;charset=utf-8'}));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'converted.txt';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+    };
+  </script>
+  <!-- 繁簡轉換器.html https://github.com/artting-creator/tools/tree/main/Browser
+       License: MIT | Copyright (c) 2026 artting -->
+</body>
+</html>

@@ -232,6 +232,7 @@ details[open] > summary .down { transform: rotate(180deg); }
 }
 .tool .arrow { position: absolute; right: 14px; top: 14px; color: var(--muted); width: 17px; transform: rotate(-45deg); }
 .converter { --color: #008479; --tint: #99e9d9; }
+[data-theme^="dark"] .converter { --arrow: #6ed8c5; }
 .music { --color: #6351db; --shine: #9981ff; }
 .board { --color: #d97017; --tint: #ffc780; }
 .files {

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title data-cn="Artting 小工具站" data-en="Artting Tools">Artting 小工具站</title>
-  <link rel="stylesheet" href="./style.css?v=3a10e48021e48fed">
+  <link rel="stylesheet" href="./style.css?v=09fdaa62fc9e5aa6">
   <script src="./theme.js?v=cc8f3c498dd766b7" defer></script>
   <script src="./site.js?v=d684cc576e8fba74" defer></script>
   <script src="./index.js?v=c1fdd24cf334010b" defer></script>
@@ -48,10 +48,12 @@
     <div class="tools">
       <a class="tool glass converter" href="./tools/GBK_BIG5_UI.html">
         <svg class="illustration" viewBox="0 0 64 64" aria-hidden="true">
-          <rect x="24" y="23" width="36" height="35" rx="9" fill="var(--tint)"/>
-          <rect x="4" y="5" width="36" height="35" rx="9" fill="currentColor"/>
-          <path d="M22 12v4m-10 0h20m-16 0q3 11 15 15m-4-15q-3 11-15 15" stroke="white"/>
-          <path d="m36 50 7-16 7 16m-11-5h8" stroke="currentColor"/>
+          <rect x="26" y="25" width="33" height="33" rx="9" fill="var(--tint)"/>
+          <rect x="5" y="6" width="33" height="33" rx="9" fill="currentColor"/>
+          <text x="21.5" y="30" text-anchor="middle" font-size="21" font-weight="800" fill="white" stroke="none" font-family="'Microsoft JhengHei', 'PingFang TC', 'Noto Sans TC', sans-serif">繁</text>
+          <text x="42.5" y="49" text-anchor="middle" font-size="21" font-weight="800" fill="currentColor" stroke="none" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', 'Microsoft JhengHei', sans-serif">简</text>
+          <path d="M44 10c4.5 0 8.2 3.2 9.2 7.5m-4-2.3 4.1 2.8 2.2-4.4" stroke="var(--arrow, currentColor)" stroke-width="2.8"/>
+          <path d="M20 54c-4.5 0-8.2-3.2-9.2-7.5m4 2.3-4.1-2.8-2.2 4.4" stroke="var(--arrow, currentColor)" stroke-width="2.8"/>
         </svg>
         <strong data-cn="繁简转换器" data-en="Text converter">繁簡轉換器</strong>
         <span data-cn="繁体与简体中文互转" data-en="Traditional ⇄ Simplified Chinese">繁體與簡體中文互轉</span>
@@ -59,10 +61,78 @@
       </a>
       <a class="tool glass music" href="./SimpleAudioPlayer/SimpleAudioPlayer.html">
         <svg class="illustration" viewBox="0 0 64 64" aria-hidden="true">
-          <path d="M8 37v-6a24 24 0 0 1 48 0v6" stroke="currentColor" stroke-width="6"/>
-          <rect x="3" y="29" width="15" height="25" rx="7" fill="currentColor"/>
-          <rect x="46" y="29" width="15" height="25" rx="7" fill="currentColor"/>
-          <path d="M25 35v9m7-17v25m7-21v15" stroke="var(--shine)" stroke-width="4"/>
+          <defs>
+            <linearGradient id="sap-bg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#6caae3"/>
+              <stop offset="52%" stop-color="#4c80b8"/>
+              <stop offset="100%" stop-color="#356196"/>
+            </linearGradient>
+            <linearGradient id="sap-bar" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#76dba8"/>
+              <stop offset="100%" stop-color="#3d9f70"/>
+            </linearGradient>
+            <linearGradient id="sap-note" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="70%" stop-color="#f2f6fb"/>
+              <stop offset="100%" stop-color="#d5e0ec"/>
+            </linearGradient>
+            <linearGradient id="sap-sheen" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22"/>
+              <stop offset="55%" stop-color="#ffffff" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <g stroke-linecap="round" stroke-linejoin="round">
+            <ellipse cx="32" cy="32" rx="22.8" ry="26.2" fill="url(#sap-bg)" stroke="#2e5888" stroke-width="1"/>
+            <ellipse cx="32" cy="32" rx="22.2" ry="25.6" fill="url(#sap-sheen)" stroke="none"/>
+            <g fill="#465260" stroke="#465260" stroke-width="1.3">
+              <rect x="2.1" y="27.6" width="3.8" height="8.4" rx="1.9"/>
+              <rect x="5.9" y="24.2" width="4.4" height="15.2" rx="2.2"/>
+              <rect x="10.2" y="21.2" width="4.6" height="21.2" rx="2.3"/>
+              <rect x="14.6" y="26.4" width="4.0" height="10.8" rx="2"/>
+              <rect x="45.4" y="26.4" width="4.0" height="10.8" rx="2"/>
+              <rect x="49.2" y="21.2" width="4.6" height="21.2" rx="2.3"/>
+              <rect x="53.7" y="24.2" width="4.4" height="15.2" rx="2.2"/>
+              <rect x="58.1" y="27.6" width="3.8" height="8.4" rx="1.9"/>
+            </g>
+            <g fill="#f7f9fc" stroke="none">
+              <rect x="2.1" y="27.6" width="3.8" height="8.4" rx="1.9"/>
+              <rect x="5.9" y="24.2" width="4.4" height="15.2" rx="2.2"/>
+              <rect x="10.2" y="21.2" width="4.6" height="21.2" rx="2.3"/>
+              <rect x="14.6" y="26.4" width="4.0" height="10.8" rx="2"/>
+              <rect x="45.4" y="26.4" width="4.0" height="10.8" rx="2"/>
+              <rect x="49.2" y="21.2" width="4.6" height="21.2" rx="2.3"/>
+              <rect x="53.7" y="24.2" width="4.4" height="15.2" rx="2.2"/>
+              <rect x="58.1" y="27.6" width="3.8" height="8.4" rx="1.9"/>
+            </g>
+            <g fill="url(#sap-bar)" stroke="#1b2430" stroke-width="0.65">
+              <rect x="3.0" y="28.6" width="2.0" height="6.4" rx="1"/>
+              <rect x="6.9" y="25.2" width="2.4" height="13.2" rx="1.2"/>
+              <rect x="11.2" y="22.2" width="2.6" height="19.2" rx="1.3"/>
+              <rect x="15.5" y="27.4" width="2.2" height="8.8" rx="1.1"/>
+              <rect x="46.3" y="27.4" width="2.2" height="8.8" rx="1.1"/>
+              <rect x="50.2" y="22.2" width="2.6" height="19.2" rx="1.3"/>
+              <rect x="54.7" y="25.2" width="2.4" height="13.2" rx="1.2"/>
+              <rect x="59.0" y="28.6" width="2.0" height="6.4" rx="1"/>
+            </g>
+            <g fill="#0c1b33" opacity="0.34" transform="translate(0.9 1.5)" stroke="none">
+              <path d="M22.2 44.6V19.6q0-2 1.9-2.5l19-4.5q2.1-.5 2.1 1.6v27.8h-2.9V19.1l-17.2 4.1v21.4Z"/>
+              <ellipse cx="19.7" cy="46.2" rx="6.0" ry="5.1" transform="rotate(-18 19.7 46.2)"/>
+              <ellipse cx="39.6" cy="42.4" rx="5.7" ry="4.8" transform="rotate(-18 39.6 42.4)"/>
+              <path d="M29.7 26.8q0-1.3 1.1-.6l7.1 4.2q1.2.7 0 1.4l-7.1 4.2q-1.1.7-1.1-.6Z"/>
+            </g>
+            <g fill="#161e28" stroke="#161e28" stroke-width="2.4">
+              <path d="M22.2 44.6V19.6q0-2 1.9-2.5l19-4.5q2.1-.5 2.1 1.6v27.8h-2.9V19.1l-17.2 4.1v21.4Z"/>
+              <ellipse cx="19.7" cy="46.2" rx="6.0" ry="5.1" transform="rotate(-18 19.7 46.2)"/>
+              <ellipse cx="39.6" cy="42.4" rx="5.7" ry="4.8" transform="rotate(-18 39.6 42.4)"/>
+              <path d="M29.7 26.8q0-1.3 1.1-.6l7.1 4.2q1.2.7 0 1.4l-7.1 4.2q-1.1.7-1.1-.6Z"/>
+            </g>
+            <g fill="url(#sap-note)" stroke="none">
+              <path d="M22.2 44.6V19.6q0-2 1.9-2.5l19-4.5q2.1-.5 2.1 1.6v27.8h-2.9V19.1l-17.2 4.1v21.4Z"/>
+              <ellipse cx="19.7" cy="46.2" rx="6.0" ry="5.1" transform="rotate(-18 19.7 46.2)"/>
+              <ellipse cx="39.6" cy="42.4" rx="5.7" ry="4.8" transform="rotate(-18 39.6 42.4)"/>
+              <path d="M29.7 26.8q0-1.3 1.1-.6l7.1 4.2q1.2.7 0 1.4l-7.1 4.2q-1.1.7-1.1-.6Z"/>
+            </g>
+          </g>
         </svg>
         <strong data-cn="简易音乐播放器" data-en="Simple Audio Player">簡易音樂播放器</strong>
         <span data-cn="Android 与 Windows 下载" data-en="Android & Windows downloads">Android 與 Windows 下載</span>
@@ -120,6 +190,27 @@
           <p data-cn="一键更新 ComfyUI 主程序及依赖。" data-en="Update ComfyUI and its dependencies.">ComfyUI 一鍵更新工具，自動拉取最新版本並更新依賴套件，保持繪圖工作流程順暢。</p>
         </details>
         <a download href="./files/UpdateComfyUI.bat"><svg class="icon download" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span class="sr-only" data-cn="下载 UpdateComfyUI.bat" data-en="Download UpdateComfyUI.bat">下載 UpdateComfyUI.bat</span></a>
+      </div>
+      <div class="file">
+        <details>
+          <summary><svg class="icon down" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><span>GBK_BIG5_offline.html<small>58.7 KB · <span data-cn="更新于" data-en="Updated">更新於</span> <time datetime="2026-12-23">2026-12-23</time></small></span></summary>
+          <p data-cn="繁简转换器离线版。请将 GBK_BIG5_offline.html、full.js 与 iconv-browser.js 三个文件全部下载并放在同一个文件夹内，双击 GBK_BIG5_offline.html 即可离线使用。" data-en="Offline Chinese Converter. Download all three files (GBK_BIG5_offline.html, full.js, and iconv-browser.js) into the same folder, then open GBK_BIG5_offline.html to use offline.">繁簡轉換器離線版。請將 GBK_BIG5_offline.html、full.js 與 iconv-browser.js 三個檔案全部下載並放在同一個資料夾內，雙擊 GBK_BIG5_offline.html 即可離線使用。</p>
+        </details>
+        <a download href="./tools/GBK_BIG5_offline.html"><svg class="icon download" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span class="sr-only" data-cn="下载 GBK_BIG5_offline.html" data-en="Download GBK_BIG5_offline.html">下載 GBK_BIG5_offline.html</span></a>
+      </div>
+      <div class="file">
+        <details>
+          <summary><svg class="icon down" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><span>full.js<small>1.07 MB · <span data-cn="更新于" data-en="Updated">更新於</span> <time datetime="2026-08-02">2026-08-02</time></small></span></summary>
+          <p data-cn="繁简转换器离线版。请将 GBK_BIG5_offline.html、full.js 与 iconv-browser.js 三个文件全部下载并放在同一个文件夹内，双击 GBK_BIG5_offline.html 即可离线使用。" data-en="Offline Chinese Converter. Download all three files (GBK_BIG5_offline.html, full.js, and iconv-browser.js) into the same folder, then open GBK_BIG5_offline.html to use offline.">繁簡轉換器離線版。請將 GBK_BIG5_offline.html、full.js 與 iconv-browser.js 三個檔案全部下載並放在同一個資料夾內，雙擊 GBK_BIG5_offline.html 即可離線使用。</p>
+        </details>
+        <a download href="./tools/full.js"><svg class="icon download" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span class="sr-only" data-cn="下载 full.js" data-en="Download full.js">下載 full.js</span></a>
+      </div>
+      <div class="file">
+        <details>
+          <summary><svg class="icon down" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><span>iconv-browser.js<small>389.9 KB · <span data-cn="更新于" data-en="Updated">更新於</span> <time datetime="2026-08-02">2026-08-02</time></small></span></summary>
+          <p data-cn="繁简转换器离线版。请将 GBK_BIG5_offline.html、full.js 与 iconv-browser.js 三个文件全部下载并放在同一个文件夹内，双击 GBK_BIG5_offline.html 即可离线使用。" data-en="Offline Chinese Converter. Download all three files (GBK_BIG5_offline.html, full.js, and iconv-browser.js) into the same folder, then open GBK_BIG5_offline.html to use offline.">繁簡轉換器離線版。請將 GBK_BIG5_offline.html、full.js 與 iconv-browser.js 三個檔案全部下載並放在同一個資料夾內，雙擊 GBK_BIG5_offline.html 即可離線使用。</p>
+        </details>
+        <a download href="./tools/iconv-browser.js"><svg class="icon download" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span class="sr-only" data-cn="下载 iconv-browser.js" data-en="Download iconv-browser.js">下載 iconv-browser.js</span></a>
       </div>
     </div>
   </dialog>
