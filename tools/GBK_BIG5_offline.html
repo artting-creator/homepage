@@ -168,7 +168,10 @@
       --active: #dbeaff;
       color: var(--ink);
       background: var(--overlay);
+      display: flex;
+      flex-direction: column;
       min-height: 100svh;
+      min-height: 100dvh;
       padding: max(14px, env(safe-area-inset-top)) max(3vw, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(3vw, env(safe-area-inset-left));
       line-height: 1.45;
     }
@@ -206,6 +209,7 @@
     }
     :root[data-theme$="-transparent"] .converter-page .control { backdrop-filter: none; }
     .toolbar, main { width: min(1100px, 100%); margin-inline: auto; }
+    main { flex: 1 0 auto; display: flex; flex-direction: column; }
     .toolbar, .heading, .settings, .toolbar button, .editor-bar, .editor button, .action-group, .action-group button, #customizePanel label, summary, #fileEncoding form {
       display: flex;
       align-items: center;
@@ -250,6 +254,9 @@
 
     /* A single surface. The count has its own line outside the scrollable text. */
     .editor {
+      flex: 1 0 auto;
+      display: flex;
+      flex-direction: column;
       border-radius: 14px;
       border: 1px solid var(--stroke);
       background: var(--field);
@@ -268,8 +275,8 @@
     textarea {
       display: block;
       width: 100%;
-      height: clamp(168px, calc((100svh - 294px) / 2), 460px);
-      min-height: 100px;
+      flex: 1 0 auto;
+      min-height: 168px;
       padding: 14px 15px 6px;
       resize: vertical;
       border: 0;
@@ -369,7 +376,7 @@
     }
     @media (max-width: 840px) {
       .section { grid-template-columns: 100%; margin-block: 10px; }
-      textarea { height: clamp(150px, calc((100svh - 395px) / 2), 360px); }
+      textarea { min-height: 150px; }
     }
     @media (max-width: 720px) {
       .converter-page { --gap: 6px; }
@@ -379,7 +386,7 @@
       .file-actions { grid-column: 2; grid-row: 1; justify-self: end; }
       #fontbutton { grid-row: 2; }
       .settings { grid-column: 2; grid-row: 2; justify-self: end; }
-      textarea { height: clamp(135px, calc((100svh - 445px) / 2), 360px); padding: 12px 12px 5px; }
+      textarea { min-height: 135px; padding: 12px 12px 5px; }
       .editor-bar { padding-inline: 12px; }
       .action-group > * { flex-basis: 5.5em; }
       .action-group > button, .action-group .picker > button { padding: 7px 5px; gap: 4px; }
